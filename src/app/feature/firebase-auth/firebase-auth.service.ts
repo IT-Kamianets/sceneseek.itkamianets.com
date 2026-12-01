@@ -8,6 +8,7 @@ export interface SceneSeekUser {
 	email: string | null;
 	displayName: string | null;
 	photoURL: string | null;
+	providerIds: string[];
 }
 
 type FirebaseAuthSdk = typeof import('firebase/auth');
@@ -110,6 +111,42 @@ export class FirebaseAuthService {
 		this.user.set(null);
 	}
 
+	async deleteAccount(password?: string) {
+		await this.waitUntilReady();
+		const { auth, sdk } = await this._getAuth();
+		const user = auth.currentUser;
+		if (!user) throw new Error('Sign in to your account before deleting it.');
+
+		const providerIds = user.providerData.map((provider) => provider.providerId);
+		try {
+			if (providerIds.includes('google.com')) {
+				await sdk.reauthenticateWithPopup(user, new sdk.GoogleAuthProvider());
+			} else if (providerIds.includes('password') && user.email && password) {
+				await sdk.reauthenticateWithCredential(user, sdk.EmailAuthProvider.credential(user.email, password));
+			} else if (providerIds.includes('password')) {
+				throw new Error('Enter your password to continue.');
+			} else {
+				throw new Error('This sign-in method cannot confirm account deletion yet.');
+			}
+		} catch (error) {
+			if (error instanceof Error && !('code' in error)) throw error;
+			throw new Error(this._accountDeletionAuthError(error));
+		}
+
+		try {
+			await this._deleteUserData(user.uid);
+		} catch {
+			throw new Error('Could not delete your SceneSeek data. Your account is still active. Check Firestore rules and try again.');
+		}
+
+		try {
+			await sdk.deleteUser(user);
+			this.user.set(null);
+		} catch (error) {
+			throw new Error(this._accountDeletionAuthError(error));
+		}
+	}
+
 	private async _getAuth(): Promise<{ auth: Auth; sdk: FirebaseAuthSdk }> {
 		if (!isPlatformBrowser(this._platformId)) {
 			throw new Error('Sign-in is available in a browser.');
@@ -149,8 +186,50 @@ export class FirebaseAuthService {
 
 	private _mapUser(user: User | null): SceneSeekUser | null {
 		return user
-			? { uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL }
+			? {
+					uid: user.uid,
+					email: user.email,
+					displayName: user.displayName,
+					photoURL: user.photoURL,
+					providerIds: user.providerData.map((provider) => provider.providerId),
+				}
 			: null;
+	}
+
+	private async _deleteUserData(userUid: string) {
+		const [appSdk, firestoreSdk] = await Promise.all([import('firebase/app'), import('firebase/firestore')]);
+		const app = appSdk.getApps()[0] ?? appSdk.initializeApp(this._firebaseConfig);
+		const firestore = firestoreSdk.getFirestore(app);
+		const deleteCollection = async (path: string) => {
+			const snapshot = await firestoreSdk.getDocs(firestoreSdk.collection(firestore, path));
+			for (let index = 0; index < snapshot.docs.length; index += 450) {
+				const batch = firestoreSdk.writeBatch(firestore);
+				for (const entry of snapshot.docs.slice(index, index + 450)) batch.delete(entry.ref);
+				await batch.commit();
+			}
+		};
+		const chatsPath = `users/${userUid}/agentChats`;
+		const chats = await firestoreSdk.getDocs(firestoreSdk.collection(firestore, chatsPath));
+		for (const chat of chats.docs) {
+			await deleteCollection(`${chatsPath}/${chat.id}/messages`);
+		}
+		await deleteCollection(chatsPath);
+		await Promise.all([
+			deleteCollection(`users/${userUid}/savedScenes`),
+			deleteCollection(`users/${userUid}/savedFolders`),
+			deleteCollection(`users/${userUid}/searchHistory`),
+			deleteCollection(`users/${userUid}/viewedScenes`),
+			deleteCollection(`users/${userUid}/agentProjects`),
+		]);
+	}
+
+	private _accountDeletionAuthError(error: unknown): string {
+		const code = this._errorCode(error);
+		if (code === 'auth/requires-recent-login') return 'Please verify your account again before deleting it.';
+		if (code === 'auth/popup-closed-by-user') return 'Google verification was canceled. Your account was not deleted.';
+		if (code === 'auth/popup-blocked') return 'Your browser blocked Google verification. Allow pop-ups and try again.';
+		if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'The password is incorrect. Your account was not deleted.';
+		return 'Could not finish deleting the account. Please try again.';
 	}
 
 	private _errorMessage(error: unknown): string {

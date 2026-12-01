@@ -67,6 +67,30 @@
 			</div>
 		}
 
+		@if (accountDeleteOpen()) {
+			<div class="profile-dialog-backdrop" (click)="closeAccountDeleteDialog()">
+				<section class="profile-dialog profile-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="account-delete-title" (click)="$event.stopPropagation()">
+					<button class="profile-dialog__close" type="button" [attr.aria-label]="translateText('Close')" [disabled]="accountDeleteBusy()" (click)="closeAccountDeleteDialog()"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+					<form (submit)="$event.preventDefault(); deleteAccount()">
+						<p class="profile-dialog__eyebrow"><span translate>SECURITY</span></p>
+						<h2 id="account-delete-title"><span translate>Delete your account?</span></h2>
+						<p class="profile-dialog__intro"><span translate>This permanently deletes your SceneSeek account and your saved scenes, folders, search history, and AI-agent chats. This cannot be undone.</span></p>
+						@if (auth.user()?.providerIds?.includes('google.com')) {
+							<p class="profile-delete-dialog__verify"><span class="material-symbols-outlined" aria-hidden="true">verified_user</span><span translate>Google will ask you to verify your identity before deletion.</span></p>
+						} @else if (auth.user()?.providerIds?.includes('password')) {
+							<label class="profile-delete-dialog__password"><span translate>Enter your password to confirm deletion.</span><input type="password" autocomplete="current-password" [value]="accountDeletePassword()" (input)="setAccountDeletePassword($event)" required /></label>
+						}
+						<label class="profile-delete-dialog__confirm"><input type="checkbox" [checked]="accountDeleteConfirmed()" (change)="setAccountDeleteConfirmed($event)" /><span translate>I understand that my account and data will be permanently deleted.</span></label>
+						@if (accountDeleteError()) { <p class="profile-delete-dialog__error" role="alert">{{ translateText(accountDeleteError()) }}</p> }
+						<div class="profile-delete-dialog__actions">
+							<button class="profile-dialog__secondary" type="button" [disabled]="accountDeleteBusy()" (click)="closeAccountDeleteDialog()"><span translate>Cancel</span></button>
+							<button class="profile-delete-dialog__submit" type="submit" [disabled]="!accountDeleteConfirmed() || accountDeleteBusy() || (auth.user()?.providerIds?.includes('password') && !auth.user()?.providerIds?.includes('google.com') && !accountDeletePassword())"><span translate>{{ accountDeleteBusy() ? 'Deleting account…' : 'Delete account' }}</span></button>
+						</div>
+					</form>
+				</section>
+			</div>
+		}
+
 		<div class="profile-groups">
 			<section class="profile-group" aria-labelledby="profile-account-title">
 				<h2 class="profile-group__title" id="profile-account-title"><span translate>Account</span></h2>
@@ -97,7 +121,7 @@
 							} @else {
 								<a routerLink="/auth/login"><span class="material-symbols-outlined" aria-hidden="true">login</span><span translate>Sign in to your account</span></a>
 							}
-							<button class="profile-account-actions__danger" type="button" disabled><span class="material-symbols-outlined" aria-hidden="true">delete</span><span translate>Account deletion is not available yet</span></button>
+							@if (auth.user()) { <button class="profile-account-actions__danger" type="button" (click)="openAccountDeleteDialog()"><span class="material-symbols-outlined" aria-hidden="true">delete</span><span translate>Delete account</span></button> }
 						</div>
 					</details>
 				</div>

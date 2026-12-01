@@ -24,6 +24,11 @@ export class ProfileComponent {
 		return this._translateService.translate(text)();
 	}
 	protected readonly signOutMessage = signal('');
+	protected readonly accountDeleteOpen = signal(false);
+	protected readonly accountDeletePassword = signal('');
+	protected readonly accountDeleteConfirmed = signal(false);
+	protected readonly accountDeleteBusy = signal(false);
+	protected readonly accountDeleteError = signal('');
 	protected readonly planDialog = signal<PlanDialog>(null);
 	protected readonly currentPlan = signal<'free' | 'pro'>('free');
 	protected readonly initials = computed(() => {
@@ -70,5 +75,43 @@ export class ProfileComponent {
 		} catch (error) {
 			this.signOutMessage.set(error instanceof Error ? error.message : 'Could not sign out.');
 		}
+	}
+
+	protected openAccountDeleteDialog() {
+		this.accountDeletePassword.set('');
+		this.accountDeleteConfirmed.set(false);
+		this.accountDeleteError.set('');
+		this.accountDeleteOpen.set(true);
+	}
+
+	protected closeAccountDeleteDialog() {
+		if (this.accountDeleteBusy()) return;
+		this.accountDeleteOpen.set(false);
+		this.accountDeletePassword.set('');
+		this.accountDeleteConfirmed.set(false);
+		this.accountDeleteError.set('');
+	}
+
+	protected async deleteAccount() {
+		if (!this.accountDeleteConfirmed() || this.accountDeleteBusy()) return;
+		this.accountDeleteBusy.set(true);
+		this.accountDeleteError.set('');
+		try {
+			await this.auth.deleteAccount(this.accountDeletePassword());
+			this.accountDeleteOpen.set(false);
+			await this._router.navigateByUrl('/');
+		} catch (error) {
+			this.accountDeleteError.set(error instanceof Error ? error.message : 'Could not finish deleting the account. Please try again.');
+		} finally {
+			this.accountDeleteBusy.set(false);
+		}
+	}
+
+	protected setAccountDeletePassword(event: Event) {
+		this.accountDeletePassword.set((event.target as HTMLInputElement).value);
+	}
+
+	protected setAccountDeleteConfirmed(event: Event) {
+		this.accountDeleteConfirmed.set((event.target as HTMLInputElement).checked);
 	}
 }

@@ -249,7 +249,6 @@ export class LandingComponent {
 	protected readonly query = signal(this._route.snapshot.queryParamMap.get('q') ?? '');
 	protected readonly submittedQuery = signal(this._route.snapshot.queryParamMap.get('q') ?? '');
 	protected readonly recentSearchesOpen = signal(this.pageMode === 'search');
-	protected readonly selectedPhotoName = signal('');
 	protected readonly searchMessage = signal('');
 	protected readonly searchError = signal(false);
 	protected readonly sortOrder = signal<SortOrder>(
@@ -326,7 +325,6 @@ export class LandingComponent {
 	@ViewChild('homeSearchForm') private _homeSearchForm?: ElementRef<HTMLFormElement>;
 	@ViewChild('recentSearchPanel') private _recentSearchPanel?: ElementRef<HTMLElement>;
 	@ViewChild('previewDialog') private _previewDialog?: ElementRef<HTMLDialogElement>;
-	@ViewChild('photoInput') private _photoInput?: ElementRef<HTMLInputElement>;
 
 	constructor() {
 		if (this.submittedQuery().trim()) {
@@ -454,16 +452,9 @@ export class LandingComponent {
 		this.hideRecentSearches();
 		const query = this.query().trim();
 
-		if (!query && !this.selectedPhotoName()) {
+		if (!query) {
 			this.searchError.set(true);
-			this.searchMessage.set('Enter a scene description or add an image.');
-			return;
-		}
-
-		if (!query && this.selectedPhotoName()) {
-			this.submittedQuery.set('');
-			this.searchError.set(false);
-			this.searchMessage.set('Image search will be available soon.');
+			this.searchMessage.set('Enter a scene description.');
 			return;
 		}
 
@@ -471,11 +462,7 @@ export class LandingComponent {
 		this.currentPage.set(1);
 		this.submittedQuery.set(query);
 		this.searchError.set(false);
-		this.searchMessage.set(
-			this.selectedPhotoName()
-				? 'Your search uses text only; the image does not affect results yet.'
-				: '',
-		);
+		this.searchMessage.set('');
 		this._recordSearch('text');
 		void this._loadVideos(query);
 	}
@@ -524,7 +511,7 @@ export class LandingComponent {
 			sortOrder: this.sortOrder(),
 			category: this.activeCategory(),
 			inputMethod,
-			hasImage: Boolean(this.selectedPhotoName()),
+			hasImage: false,
 		};
 		void this.searchHistory.record(entry).catch(() => {
 			this.searchError.set(false);
@@ -738,42 +725,10 @@ export class LandingComponent {
 		this.previewScene.set(null);
 	}
 
-	protected onPhotoSelected(event: Event) {
-		const input = event.target as HTMLInputElement;
-		const file = input.files?.[0];
-
-		if (!file) {
-			return;
-		}
-
-		if (!file.type.startsWith('image/')) {
-			this.searchError.set(true);
-			this.searchMessage.set('Choose an image file.');
-			return;
-		}
-
-		if (file.size > 10 * 1024 * 1024) {
-			this.searchError.set(true);
-			this.searchMessage.set('Image must be smaller than 10 MB.');
-			input.value = '';
-			return;
-		}
-
-		this.selectedPhotoName.set(file.name);
-		this.searchMessage.set('');
-		this.searchError.set(false);
-	}
-
-	protected removePhoto(input: HTMLInputElement) {
-		input.value = '';
-		this.selectedPhotoName.set('');
-	}
-
 	protected resetSearch() {
 		this.currentPage.set(1);
 		this.query.set('');
 		this.submittedQuery.set('');
-		this.selectedPhotoName.set('');
 		this.searchMessage.set('');
 		this.searchError.set(false);
 		this.activeCategory.set('for-you');
@@ -781,9 +736,6 @@ export class LandingComponent {
 		this.orientationFilter.set('any');
 		this.qualityFilter.set('any');
 		this.sortOrder.set('relevance');
-		if (this._photoInput) {
-			this._photoInput.nativeElement.value = '';
-		}
 	}
 
 	protected goToPage(page: number) {
