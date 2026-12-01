@@ -35,6 +35,7 @@ export class AgentComponent implements OnDestroy {
 	protected readonly selectedImage = signal<AgentImageSelection | null>(null);
 	protected readonly activeConversationId = signal<string | null>(null);
 	protected readonly activeProjectId = signal<string | null>(null);
+	protected readonly sidebarCollapsed = signal(true);
 	protected readonly projectName = signal('');
 	protected readonly starterPrompts = [
 		'Suggest 5 short video topics about travel',
@@ -149,6 +150,10 @@ export class AgentComponent implements OnDestroy {
 
 	protected setProjectName(event: Event) {
 		this.projectName.set((event.target as HTMLInputElement).value);
+	}
+
+	protected toggleSidebar() {
+		this.sidebarCollapsed.update((collapsed) => !collapsed);
 	}
 
 	protected selectProject(projectId: string | null) {

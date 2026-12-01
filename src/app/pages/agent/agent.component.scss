@@ -63,6 +63,8 @@
 	background: color-mix(in oklch, var(--card) 94%, transparent);
 }
 
+.agent-sidebar__toggle { display: none; }
+
 .agent-sidebar__new {
 	display: flex;
 	min-height: 2.7rem;
@@ -543,9 +545,26 @@
 	}
 
 	.agent-layout { grid-template-columns: 1fr; }
-	.agent-sidebar { min-height: auto; max-height: 15rem; }
+	.agent-sidebar { min-height: auto; max-height: 16rem; overflow-y: auto; }
+	.agent-sidebar__toggle {
+		display: flex;
+		min-height: 2.4rem;
+		align-items: center;
+		gap: 0.5rem;
+		padding: 0.25rem 0.35rem;
+		border: 0;
+		color: var(--foreground);
+		background: transparent;
+		font: inherit;
+		font-size: 0.8rem;
+		font-weight: 650;
+		text-align: left;
+		cursor: pointer;
+	}
+	.agent-sidebar__toggle .material-symbols-outlined { color: var(--primary); font-size: 1.15rem; }
+	.agent-sidebar.is-collapsed { gap: 0; padding: 0.5rem 0.75rem; }
+	.agent-sidebar.is-collapsed > :not(.agent-sidebar__toggle) { display: none; }
 	.agent-sidebar__chats { max-height: 5rem; }
-	.agent-sidebar { overflow-y: auto; }
 	.agent-sidebar__section { min-width: 0; }
 
 	.agent-conversation {

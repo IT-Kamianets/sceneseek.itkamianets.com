@@ -14,7 +14,11 @@
 		</div>
 	} @else {
 		<div class="agent-layout">
-			<aside class="agent-sidebar" [translate]="{ ariaLabel: 'Agent chats and projects' }" aria-label="Agent chats and projects">
+			<aside class="agent-sidebar" [class.is-collapsed]="sidebarCollapsed()" [translate]="{ ariaLabel: 'Agent chats and projects' }" aria-label="Agent chats and projects">
+				<button class="agent-sidebar__toggle" type="button" [attr.aria-expanded]="!sidebarCollapsed()" [translate]="{ ariaLabel: sidebarCollapsed() ? 'Expand chats and projects' : 'Collapse chats and projects' }" (click)="toggleSidebar()">
+					<span class="material-symbols-outlined" aria-hidden="true">{{ sidebarCollapsed() ? 'expand_more' : 'expand_less' }}</span>
+					<span translate>Chats and projects</span>
+				</button>
 				<button class="agent-sidebar__new" type="button" [disabled]="pending() || history.isLoading()" (click)="newConversation()"><span class="material-symbols-outlined" aria-hidden="true">add</span><span translate>New chat</span></button>
 				<section class="agent-sidebar__section" aria-labelledby="agent-projects-title">
 					<h2 id="agent-projects-title"><span translate>Projects</span></h2>
