@@ -6,6 +6,7 @@
 		"build": "ng build --configuration=production && node tools/seo/generate-static-seo.mjs"
 	},
 	"dependencies": {
+		"@angular/cdk": "^22.2.1",
 		"@angular/common": "22.2.1",
 		"@angular/compiler": "22.2.1",
 		"@angular/core": "22.2.1",
@@ -14,6 +15,9 @@
 		"@angular/platform-server": "22.2.1",
 		"@angular/router": "22.2.1",
 		"@angular/ssr": "22.2.2",
+		"@capacitor-firebase/app-check": "^8.6.0",
+		"@capacitor/android": "^8.6.3",
+		"@capacitor/core": "^8.6.3",
 		"@wawjs/ngx-core": "22.0.9",
 		"@wawjs/ngx-default": "22.0.3",
 		"@wawjs/ngx-translate": "22.0.9",
@@ -27,6 +31,7 @@
 		"@angular/build": "22.2.2",
 		"@angular/cli": "22.2.2",
 		"@angular/compiler-cli": "22.2.1",
+		"@capacitor/cli": "^8.6.3",
 		"@tailwindcss/postcss": "4.1.12",
 		"@types/express": "5.0.1",
 		"@types/node": "25.9.3",

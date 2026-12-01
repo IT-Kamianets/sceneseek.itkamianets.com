@@ -56,7 +56,9 @@ export class SceneSeekAgentService {
 			this._chatSession = null;
 			this._chatUserUid = userUid;
 		}
-		if (environment.production && !environment.firebase.appCheckSiteKey.trim()) {
+		const { Capacitor } = await import('@capacitor/core');
+		const isNativePlatform = Capacitor.isNativePlatform();
+		if (environment.production && !isNativePlatform && !environment.firebase.appCheckSiteKey.trim()) {
 			throw new Error('Add the reCAPTCHA Enterprise site key to the Firebase app settings first.');
 		}
 
@@ -65,7 +67,7 @@ export class SceneSeekAgentService {
 		try {
 			const [appSdk, aiSdk] = await Promise.all([import('firebase/app'), import('firebase/ai')]);
 			const app = appSdk.getApps()[0] ?? appSdk.initializeApp(environment.firebase);
-			await this._initializeAppCheck(app);
+			await this._initializeAppCheck(app, isNativePlatform);
 			const ai = aiSdk.getAI(app, { backend: new aiSdk.GoogleAIBackend() });
 			const model = aiSdk.getGenerativeModel(ai, {
 				model: 'gemini-3.5-flash-lite',
@@ -140,21 +142,44 @@ Clearly distinguish creative suggestions from existing footage. Reply in the use
 				videos: this._lastVideos,
 			};
 		} catch (error) {
-			throw new Error(this._friendlyError(error));
+			throw new Error(this._friendlyError(error, isNativePlatform));
 		}
 	}
 
 	private async _initializeAppCheck(
 		app: import('firebase/app').FirebaseApp,
+		isNativePlatform: boolean,
 	) {
 		const siteKey = environment.firebase.appCheckSiteKey.trim();
 		if (this._appCheckInitialized) {
 			return;
 		}
+		const appCheckSdk = await import('firebase/app-check');
+		if (isNativePlatform) {
+			const { FirebaseAppCheck } = await import('@capacitor-firebase/app-check');
+			await FirebaseAppCheck.initialize({
+				debugToken: !environment.production,
+				isTokenAutoRefreshEnabled: true,
+			});
+			const provider = new appCheckSdk.CustomProvider({
+				getToken: async () => {
+					const result = await FirebaseAppCheck.getToken({ forceRefresh: false });
+					if (!result.expireTimeMillis) {
+						throw new Error('The native App Check token did not include an expiration time.');
+					}
+					return { token: result.token, expireTimeMillis: result.expireTimeMillis };
+				},
+			});
+			appCheckSdk.initializeAppCheck(app, {
+				provider,
+				isTokenAutoRefreshEnabled: true,
+			});
+			this._appCheckInitialized = true;
+			return;
+		}
 		if (!environment.production) {
 			(globalThis as typeof globalThis & { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
 		}
-		const appCheckSdk = await import('firebase/app-check');
 		appCheckSdk.initializeAppCheck(app, {
 			provider: new appCheckSdk.ReCaptchaEnterpriseProvider(siteKey || 'debug'),
 			isTokenAutoRefreshEnabled: true,
@@ -162,9 +187,12 @@ Clearly distinguish creative suggestions from existing footage. Reply in the use
 		this._appCheckInitialized = true;
 	}
 
-	private _friendlyError(error: unknown): string {
+	private _friendlyError(error: unknown, isNativePlatform: boolean): string {
 		const message = error instanceof Error ? error.message : '';
 		if (/app.?check|403|permission denied/iu.test(message)) {
+			if (isNativePlatform) {
+				return 'Firebase App Check для Android ще не налаштований. Зареєструй Android-застосунок у Firebase та додай debug token.';
+			}
 			return 'Firebase App Check is not set up for SceneSeek yet. Add the web app site key and register the local debug token.';
 		}
 		if (/quota|429|resource exhausted/iu.test(message)) {
