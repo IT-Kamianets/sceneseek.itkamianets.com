@@ -30,12 +30,10 @@
 		</div>
 	</header>
 
-	@if (!auth.user()) {
+	@if (!auth.authReady() || !auth.user()) {
 		<div class="history-empty" role="status">
-			<span class="material-symbols-outlined" aria-hidden="true">manage_search</span>
-			<h2><span translate>Sign in to keep your history</span></h2>
-			<p><span translate>Your searches and viewed scenes will be saved to your account.</span></p>
-			<a routerLink="/auth/login" [queryParams]="{ returnUrl: '/history' }"><span translate>Sign in</span></a>
+			<span class="material-symbols-outlined history-loading" aria-hidden="true">progress_activity</span>
+			<p><span translate>Preparing your history…</span></p>
 		</div>
 	} @else if (history.isLoading()) {
 		<div class="history-empty" role="status">

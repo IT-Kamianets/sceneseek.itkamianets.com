@@ -74,7 +74,7 @@ export class SavedComponent {
 	}
 
 	constructor() {
-		void this.saved.load().catch(() => undefined);
+		void this.auth.ensureAnonymousUser().then(() => this.saved.load()).catch(() => undefined);
 	}
 
 	protected async remove(id: string) {

@@ -4,14 +4,8 @@
 		<p><span translate>Find footage, brainstorm ideas, and plan your next video with SceneSeek.</span></p>
 	</header>
 
-	@if (!auth.authReady()) {
+	@if (!auth.authReady() || !auth.user()) {
 		<div class="agent-state" role="status"><span class="material-symbols-outlined" aria-hidden="true">progress_activity</span><span translate>Checking your account…</span></div>
-	} @else if (!auth.user()) {
-		<div class="agent-state agent-state--sign-in">
-			<span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
-			<p translate>Sign in to search for footage with the SceneSeek agent.</p>
-			<a routerLink="/auth/login" class="agent-primary-action"><span translate>Sign in</span><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
-		</div>
 	} @else {
 		<div class="agent-layout">
 			<aside class="agent-sidebar" [class.is-collapsed]="sidebarCollapsed()" [translate]="{ ariaLabel: 'Agent chats and projects' }" aria-label="Agent chats and projects">

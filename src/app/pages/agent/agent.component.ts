@@ -1,6 +1,5 @@
 import { Component, OnDestroy, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 import { SceneSeekAgentService } from '../../feature/agent/agent.service';
 import { AgentHistoryService, type AgentConversation, type AgentConversationMessage } from '../../feature/agent/agent-history.service';
@@ -40,7 +39,7 @@ function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | undef
 
 @Component({
 	selector: 'app-agent',
-	imports: [RouterLink, TranslateDirective],
+	imports: [TranslateDirective],
 	templateUrl: './agent.component.html',
 	styleUrl: './agent.component.scss',
 })
@@ -78,15 +77,12 @@ export class AgentComponent implements OnDestroy {
 
 	constructor() {
 		this.voiceSupported.set(isPlatformBrowser(this._platformId) && !!getSpeechRecognitionConstructor());
-		this._historyReady = this.auth.waitUntilReady().then(async () => {
-			if (this.auth.user()) {
-				await this.history.load();
-				const first = this.history.conversations()[0];
-				if (first) await this.openConversation(first);
-				else this.agent.startConversation();
-			}
-		});
-		void this.savedScenes.load().catch(() => undefined);
+		this._historyReady = this.auth.ensureAnonymousUser().then(async () => {
+			await Promise.all([this.history.load(), this.savedScenes.load()]);
+			const first = this.history.conversations()[0];
+			if (first) await this.openConversation(first);
+			else this.agent.startConversation();
+		}).catch(() => this.agent.startConversation());
 	}
 
 	ngOnDestroy() {

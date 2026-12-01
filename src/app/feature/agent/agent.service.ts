@@ -50,11 +50,8 @@ export class SceneSeekAgentService {
 		if (!this.isConfigured) {
 			throw new Error('Firebase AI Logic is not configured for this app yet.');
 		}
-		await this._auth.waitUntilReady();
-		if (!this._auth.user()) {
-			throw new Error('Sign in to use the SceneSeek agent.');
-		}
-		const userUid = this._auth.user()!.uid;
+		const user = await this._auth.ensureAnonymousUser();
+		const userUid = user.uid;
 		if (this._chatUserUid !== userUid) {
 			this._chatSession = null;
 			this._chatUserUid = userUid;

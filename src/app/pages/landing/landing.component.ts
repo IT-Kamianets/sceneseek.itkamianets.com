@@ -11,7 +11,6 @@ import {
 import { isPlatformBrowser } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
-import { AuthPromptService } from '../../feature/auth-prompt/auth-prompt.service';
 import { FirebaseAuthService } from '../../feature/firebase-auth/firebase-auth.service';
 import {
 	SearchHistoryCategory,
@@ -315,7 +314,6 @@ export class LandingComponent {
 	protected pageAriaLabel(page: number): string {
 		return this._translate.interpolate(this.translateText('Page {{page}}'), { page });
 	}
-	private readonly _authPrompt = inject(AuthPromptService);
 	private readonly _coverr = inject(CoverrVideoService);
 	private readonly _wikimediaCommons = inject(WikimediaCommonsService);
 	protected readonly savedScenes = inject(SavedScenesService);
@@ -743,11 +741,6 @@ export class LandingComponent {
 	}
 
 	protected async toggleSavedScene(item: Recommendation) {
-		await this.auth.waitUntilReady();
-		if (!this.auth.user()) {
-			this._authPrompt.open('saved');
-			return;
-		}
 		try {
 			await this.savedScenes.toggle(item);
 		} catch {

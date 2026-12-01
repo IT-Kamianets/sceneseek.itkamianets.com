@@ -1,5 +1,5 @@
 import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 import { FirebaseAuthService } from '../../feature/firebase-auth/firebase-auth.service';
 import {
@@ -13,7 +13,7 @@ import {
 } from '../../feature/search-history/search-history.service';
 
 @Component({
-	imports: [RouterLink, TranslateDirective],
+	imports: [TranslateDirective],
 	templateUrl: './history.component.html',
 	styleUrl: './history.component.scss',
 })
@@ -31,7 +31,7 @@ export class HistoryComponent {
 	@ViewChild('viewDialog') private _viewDialog?: ElementRef<HTMLDialogElement>;
 
 	constructor() {
-		void this.history.load().catch(() => undefined);
+		void this.auth.ensureAnonymousUser().then(() => this.history.load()).catch(() => undefined);
 	}
 
 	protected dateLabel(timestamp: number): string {

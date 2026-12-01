@@ -203,11 +203,8 @@ export class SavedScenesService {
 	}
 
 	async toggle(scene: SavedScene) {
-		await this._auth.waitUntilReady();
-		const user = this._auth.user();
-		if (!user) {
-			throw new Error('Sign in to save video scenes.');
-		}
+		const user = await this._auth.ensureAnonymousUser();
+		await this.load();
 
 		this.busyIds.update((ids) => [...new Set([...ids, scene.id])]);
 		this.message.set('');

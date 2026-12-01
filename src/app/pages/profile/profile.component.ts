@@ -24,6 +24,7 @@ export class ProfileComponent {
 		return this._translateService.translate(text)();
 	}
 	protected readonly signOutMessage = signal('');
+	protected readonly googleLinkBusy = signal(false);
 	protected readonly accountDeleteOpen = signal(false);
 	protected readonly accountDeletePassword = signal('');
 	protected readonly accountDeleteConfirmed = signal(false);
@@ -74,6 +75,19 @@ export class ProfileComponent {
 			await this._router.navigateByUrl('/');
 		} catch (error) {
 			this.signOutMessage.set(error instanceof Error ? error.message : 'Could not sign out.');
+		}
+	}
+
+	protected async connectGoogle() {
+		if (this.googleLinkBusy()) return;
+		this.googleLinkBusy.set(true);
+		this.signOutMessage.set('');
+		try {
+			await this.auth.signInWithGoogle();
+		} catch (error) {
+			this.signOutMessage.set(error instanceof Error ? error.message : 'Could not connect Google. Please try again.');
+		} finally {
+			this.googleLinkBusy.set(false);
 		}
 	}
 

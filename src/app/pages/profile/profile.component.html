@@ -17,13 +17,18 @@
 				<p class="profile-identity__name">{{ auth.user()?.displayName || translateText('Guest mode') }}</p>
 				<p class="profile-identity__email">{{ auth.user()?.email || translateText('Sign in to sync your collections') }}</p>
 			</div>
-			@if (auth.user()) {
+			@if (auth.user()?.isAnonymous) {
+				<button class="profile-identity__edit" type="button" [disabled]="googleLinkBusy()" (click)="connectGoogle()">
+					<span class="material-symbols-outlined" aria-hidden="true">link</span>
+					<span translate>{{ googleLinkBusy() ? 'Connecting…' : 'Connect Google' }}</span>
+				</button>
+			} @else if (auth.user()) {
 				<button [translate]="{ ariaLabel: 'Edit profile' }" class="profile-identity__edit" type="button" aria-label="Edit profile">
 					<span class="material-symbols-outlined" aria-hidden="true">edit</span>
 					<span><span translate>Edit profile</span></span>
 				</button>
 			} @else {
-				<a class="profile-identity__edit" routerLink="/auth/login"><span class="material-symbols-outlined" aria-hidden="true">login</span><span><span translate>Sign in</span></span></a>
+				<button class="profile-identity__edit" type="button" [disabled]="googleLinkBusy()" (click)="connectGoogle()"><span class="material-symbols-outlined" aria-hidden="true">login</span><span translate>{{ googleLinkBusy() ? 'Connecting…' : 'Continue with Google' }}</span></button>
 			}
 		</section>
 		@if (signOutMessage()) { <p class="profile-signout-message" role="alert">{{ translateText(signOutMessage()) }}</p> }
@@ -116,9 +121,9 @@
 						</summary>
 						<div class="profile-row__details profile-account-actions">
 							<a routerLink="/auth/forgot-password"><span class="material-symbols-outlined" aria-hidden="true">key</span><span translate>Change password</span></a>
-							@if (auth.user()) {
+							@if (auth.user() && !auth.user()?.isAnonymous) {
 								<button type="button" (click)="signOut()"><span class="material-symbols-outlined" aria-hidden="true">logout</span><span translate>Sign out</span></button>
-							} @else {
+							} @else if (!auth.user()) {
 								<a routerLink="/auth/login"><span class="material-symbols-outlined" aria-hidden="true">login</span><span translate>Sign in to your account</span></a>
 							}
 							@if (auth.user()) { <button class="profile-account-actions__danger" type="button" (click)="openAccountDeleteDialog()"><span class="material-symbols-outlined" aria-hidden="true">delete</span><span translate>Delete account</span></button> }

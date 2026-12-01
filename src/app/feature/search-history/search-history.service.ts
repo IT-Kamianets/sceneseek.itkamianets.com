@@ -111,11 +111,11 @@ export class SearchHistoryService {
 	}
 
 	async recordViewed(scene: SavedScene) {
-		await this._auth.waitUntilReady();
-		const user = this._auth.user();
-		if (!user || !isPlatformBrowser(this._platformId)) {
+		if (!isPlatformBrowser(this._platformId)) {
 			return;
 		}
+		const user = await this._auth.ensureAnonymousUser();
+		await this.load();
 
 		const viewedScene: ViewedScene = {
 			id: scene.id,
@@ -210,9 +210,7 @@ export class SearchHistoryService {
 	}
 
 	async record(draft: SearchHistoryDraft) {
-		await this._auth.waitUntilReady();
-		const user = this._auth.user();
-		if (!user || !isPlatformBrowser(this._platformId)) {
+		if (!isPlatformBrowser(this._platformId)) {
 			return;
 		}
 
@@ -225,6 +223,8 @@ export class SearchHistoryService {
 		if (!entry.query) {
 			return;
 		}
+		const user = await this._auth.ensureAnonymousUser();
+		await this.load();
 
 		try {
 			const { firestore, sdk } = await this._getFirestore();

@@ -4,12 +4,10 @@
 		<p><span translate>Scenes you want to keep close at hand.</span></p>
 	</header>
 
-	@if (!auth.user()) {
+	@if (!auth.authReady() || !auth.user()) {
 		<div class="saved-empty" role="status">
-			<span class="material-symbols-outlined" aria-hidden="true">bookmark</span>
-			<h2><span translate>Sign in to your account</span></h2>
-			<p><span translate>Your saved scenes and folders will appear here after you sign in.</span></p>
-			<a routerLink="/auth/login" [queryParams]="{ returnUrl: '/saved' }"><span translate>Sign in</span></a>
+			<span class="material-symbols-outlined history-loading" aria-hidden="true">progress_activity</span>
+			<p><span translate>Preparing your personal library…</span></p>
 		</div>
 	} @else if (saved.message() && saved.loadedForUid() !== auth.user()?.uid) {
 		<div class="saved-empty" role="alert">

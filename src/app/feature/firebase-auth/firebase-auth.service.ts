@@ -9,6 +9,7 @@ export interface SceneSeekUser {
 	displayName: string | null;
 	photoURL: string | null;
 	providerIds: string[];
+	isAnonymous: boolean;
 }
 
 type FirebaseAuthSdk = typeof import('firebase/auth');
@@ -18,6 +19,7 @@ export class FirebaseAuthService {
 	private readonly _platformId = inject(PLATFORM_ID);
 	private readonly _firebaseConfig = environment.firebase;
 	private _authPromise: Promise<{ auth: Auth; sdk: FirebaseAuthSdk }> | null = null;
+	private _anonymousSignInPromise: Promise<SceneSeekUser> | null = null;
 	private _resolveAuthReady!: () => void;
 	private readonly _authReadyPromise = new Promise<void>((resolve) => {
 		this._resolveAuthReady = resolve;
@@ -71,17 +73,48 @@ export class FirebaseAuthService {
 		try {
 			const provider = new sdk.GoogleAuthProvider();
 			provider.setCustomParameters({ prompt: 'select_account' });
-			const credential = await sdk.signInWithPopup(auth, provider);
+			const currentUser = auth.currentUser;
+			const credential = currentUser?.isAnonymous
+				? await sdk.linkWithPopup(currentUser, provider)
+				: await sdk.signInWithPopup(auth, provider);
 			this.user.set(this._mapUser(credential.user));
 		} catch (error) {
 			throw new Error(this._errorMessage(error));
 		}
 	}
 
+	async ensureAnonymousUser() {
+		await this.waitUntilReady();
+		if (this._anonymousSignInPromise) return this._anonymousSignInPromise;
+		this._anonymousSignInPromise = (async () => {
+			const { auth, sdk } = await this._getAuth();
+			if (auth.currentUser) {
+				const user = this._mapUser(auth.currentUser)!;
+				this.user.set(user);
+				return user;
+			}
+			const credential = await sdk.signInAnonymously(auth);
+			const user = this._mapUser(credential.user)!;
+			this.user.set(user);
+			return user;
+		})().catch((error) => { throw new Error(this._errorMessage(error)); });
+		try {
+			return await this._anonymousSignInPromise;
+		} finally {
+			this._anonymousSignInPromise = null;
+		}
+	}
+
 	async createAccount(email: string, password: string, displayName: string) {
 		const { auth, sdk } = await this._getAuth();
 		try {
-			const credential = await sdk.createUserWithEmailAndPassword(auth, email.trim(), password);
+			const currentUser = auth.currentUser;
+			const credential = currentUser?.isAnonymous
+				? await sdk.linkWithCredential(
+						currentUser,
+						sdk.EmailAuthProvider.credential(email.trim(), password),
+					)
+				: await sdk.createUserWithEmailAndPassword(auth, email.trim(), password);
 			const name = displayName.trim();
 			if (name) {
 				await sdk.updateProfile(credential.user, { displayName: name });
@@ -119,7 +152,9 @@ export class FirebaseAuthService {
 
 		const providerIds = user.providerData.map((provider) => provider.providerId);
 		try {
-			if (providerIds.includes('google.com')) {
+			if (user.isAnonymous) {
+				// Anonymous users only need the explicit confirmation in the profile dialog.
+			} else if (providerIds.includes('google.com')) {
 				await sdk.reauthenticateWithPopup(user, new sdk.GoogleAuthProvider());
 			} else if (providerIds.includes('password') && user.email && password) {
 				await sdk.reauthenticateWithCredential(user, sdk.EmailAuthProvider.credential(user.email, password));
@@ -192,6 +227,7 @@ export class FirebaseAuthService {
 					displayName: user.displayName,
 					photoURL: user.photoURL,
 					providerIds: user.providerData.map((provider) => provider.providerId),
+					isAnonymous: user.isAnonymous,
 				}
 			: null;
 	}
@@ -248,6 +284,7 @@ export class FirebaseAuthService {
 			'auth/popup-blocked': 'Your browser blocked the Google sign-in window. Allow pop-ups and try again.',
 			'auth/cancelled-popup-request': 'Google sign-in was canceled. Please try again.',
 			'auth/account-exists-with-different-credential': 'An account for this email uses a different sign-in method. Try that method instead.',
+			'auth/credential-already-in-use': 'This account is already connected to another SceneSeek account. Your guest session is unchanged; connect a different account or sign in before saving new data.',
 		};
 		if (code) {
 			return messages[code] ?? 'Something went wrong. Check your details and try again.';
