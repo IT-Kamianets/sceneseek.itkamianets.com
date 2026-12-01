@@ -122,7 +122,6 @@ Clearly distinguish creative suggestions from existing footage. Reply in the use
 				toolConfig: {
 					functionCallingConfig: {
 						mode: aiSdk.FunctionCallingMode.AUTO,
-						allowedFunctionNames: [SEARCH_TOOL_NAME],
 					},
 				},
 			});
