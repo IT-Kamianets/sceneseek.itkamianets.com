@@ -2,7 +2,6 @@
 	"DISCOVER NEW SCENES": "DISCOVER NEW SCENES",
 	"Find a scene": "Find a scene",
 	"Scroll to explore collections": "Scroll to explore collections",
-	"VISUAL SEARCH": "VISUAL SEARCH",
 	"Find the scene you need": "Find the scene you need",
 	"Describe a scene, speak your search, or add an image to find the right shot for your story.": "Describe a scene, speak your search, or add an image to find the right shot for your story.",
 	"Describe a scene": "Describe a scene",
@@ -332,7 +331,6 @@
 	"of": "of",
 	"Creator:": "Creator:",
 	"AI agent": "AI agent",
-	"SCENESEEK CREATIVE COPILOT": "SCENESEEK CREATIVE COPILOT",
 	"Describe the footage you need and get creative help from your SceneSeek copilot.": "Describe the footage you need by text, voice, or photo, and get creative help from your SceneSeek copilot.",
 	"SceneSeek AI agent": "SceneSeek AI agent",
 	"Recent searches": "Recent searches",
@@ -389,5 +387,11 @@
 	"Could not load this chat. Check Firestore access rules.": "Could not load this chat. Check Firestore access rules.",
 	"Could not create a project. Check Firestore access rules.": "Could not create a project. Check Firestore access rules.",
 	"Could not delete this chat. Please try again.": "Could not delete this chat. Please try again.",
-	"Chat could not be saved. Check Firestore access rules.": "Chat could not be saved. Check Firestore access rules."
+	"Chat could not be saved. Check Firestore access rules.": "Chat could not be saved. Check Firestore access rules.",
+	"Find footage, brainstorm ideas, and plan your next video with SceneSeek.": "Find footage, brainstorm ideas, and plan your next video with SceneSeek.",
+	"Ask for video ideas, concepts, scripts, shot lists, visual style, or matching footage.": "Ask for video ideas, concepts, scripts, shot lists, visual style, or matching footage.",
+	"Try a prompt": "Try a prompt",
+	"Suggest 5 short video topics about travel": "Suggest 5 short video topics about travel",
+	"Plan a 30-second video about a rainy city": "Plan a 30-second video about a rainy city",
+	"Suggest shots and a visual mood for a product video": "Suggest shots and a visual mood for a product video"
 }

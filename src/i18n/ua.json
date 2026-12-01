@@ -2,7 +2,6 @@
 	"DISCOVER NEW SCENES": "ВІДКРИВАЙТЕ НОВІ СЦЕНИ",
 	"Find a scene": "Знайти сцену",
 	"Scroll to explore collections": "Прокрутіть, щоб відкрити добірки",
-	"VISUAL SEARCH": "Візуальний пошук",
 	"Find the scene you need": "Знайдіть потрібну сцену",
 	"Describe a scene, speak your search, or add an image to find the right shot for your story.": "Опишіть сцену, скажіть голосом або додайте фото — знайдіть кадр для своєї історії.",
 	"Describe a scene": "Опис сцени",
@@ -332,7 +331,6 @@
 	"of": "із",
 	"Creator:": "Автор:",
 	"AI agent": "AI-агент",
-	"SCENESEEK CREATIVE COPILOT": "ТВОРЧИЙ ПОМІЧНИК SCENESEEK",
 	"Describe the footage you need and get creative help from your SceneSeek copilot.": "Опишіть відео текстом, голосом або фото й отримайте творчу допомогу від AI-помічника SceneSeek.",
 	"SceneSeek AI agent": "AI-агент SceneSeek",
 	"Recent searches": "Останні запити",
@@ -389,5 +387,11 @@
 	"Could not load this chat. Check Firestore access rules.": "Не вдалося завантажити цей чат. Перевірте правила доступу Firestore.",
 	"Could not create a project. Check Firestore access rules.": "Не вдалося створити проєкт. Перевірте правила доступу Firestore.",
 	"Could not delete this chat. Please try again.": "Не вдалося видалити чат. Спробуйте ще раз.",
-	"Chat could not be saved. Check Firestore access rules.": "Не вдалося зберегти чат. Перевірте правила доступу Firestore."
+	"Chat could not be saved. Check Firestore access rules.": "Не вдалося зберегти чат. Перевірте правила доступу Firestore.",
+	"Find footage, brainstorm ideas, and plan your next video with SceneSeek.": "Знаходьте футажі, придумуйте ідеї та плануйте відео разом із SceneSeek.",
+	"Ask for video ideas, concepts, scripts, shot lists, visual style, or matching footage.": "Просіть ідеї та концепції відео, сценарії, плани кадрів, візуальний стиль або пошук відповідного футажу.",
+	"Try a prompt": "Спробуйте запит",
+	"Suggest 5 short video topics about travel": "Запропонуй 5 тем для коротких відео про подорожі",
+	"Plan a 30-second video about a rainy city": "Склади план 30-секундного відео про дощове місто",
+	"Suggest shots and a visual mood for a product video": "Запропонуй кадри й настрій для рекламного відео"
 }

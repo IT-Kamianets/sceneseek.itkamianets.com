@@ -1,8 +1,7 @@
 <section class="agent-page" aria-labelledby="agent-title">
 	<header class="agent-page__heading">
-		<p class="agent-page__eyebrow"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span><span translate>SCENESEEK CREATIVE COPILOT</span></p>
 		<h1 id="agent-title"><span translate>AI agent</span></h1>
-		<p><span translate>Describe the footage you need and get creative help from your SceneSeek copilot.</span></p>
+		<p><span translate>Find footage, brainstorm ideas, and plan your next video with SceneSeek.</span></p>
 	</header>
 
 	@if (!auth.authReady()) {
@@ -47,7 +46,12 @@
 				@if (!messages().length) {
 					<div class="agent-empty-state">
 						<span class="material-symbols-outlined" aria-hidden="true">movie_filter</span>
-						<p translate>Describe a scene and the agent will search the footage library for matching clips.</p>
+						<p translate>Ask for video ideas, concepts, scripts, shot lists, visual style, or matching footage.</p>
+						<div class="agent-starter-prompts" [translate]="{ ariaLabel: 'Try a prompt' }" aria-label="Try a prompt">
+							@for (suggestion of starterPrompts; track suggestion) {
+								<button type="button" [disabled]="pending()" (click)="useStarterPrompt(suggestion)"><span translate>{{ suggestion }}</span></button>
+							}
+						</div>
 					</div>
 				}
 				@for (message of messages(); track message.id) {

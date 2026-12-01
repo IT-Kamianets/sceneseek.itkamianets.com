@@ -36,6 +36,11 @@ export class AgentComponent implements OnDestroy {
 	protected readonly activeConversationId = signal<string | null>(null);
 	protected readonly activeProjectId = signal<string | null>(null);
 	protected readonly projectName = signal('');
+	protected readonly starterPrompts = [
+		'Suggest 5 short video topics about travel',
+		'Plan a 30-second video about a rainy city',
+		'Suggest shots and a visual mood for a product video',
+	];
 	protected readonly visibleConversations = computed(() => {
 		const projectId = this.activeProjectId();
 		return this.history.conversations().filter((chat) => projectId === null || chat.projectId === projectId);
@@ -98,6 +103,12 @@ export class AgentComponent implements OnDestroy {
 	protected onSubmit(event: Event) {
 		event.preventDefault();
 		void this._submitSearch(this.prompt(), this.selectedImage()?.file ?? null);
+	}
+
+	protected useStarterPrompt(prompt: string) {
+		const localizedPrompt = this.translateText(prompt);
+		this.prompt.set(localizedPrompt);
+		void this._submitSearch(localizedPrompt, null);
 	}
 
 	protected async newConversation() {

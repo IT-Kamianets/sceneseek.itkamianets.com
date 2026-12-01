@@ -60,6 +60,7 @@
 .home-filter select { width: 100%; min-width: 0; border: 0; color: var(--secondary-foreground); background: transparent; font: inherit; font-size: .75rem; cursor: pointer; }
 .home-filter--sort { margin-left: auto; }
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); clip-path: inset(50%); white-space: nowrap; }
+.home-search__field input.visually-hidden { position: absolute; width: 1px; height: 1px; min-width: 1px; max-width: 1px; padding: 0; border: 0; clip-path: inset(50%); }
 .home-photo-preview { display: flex; width: fit-content; max-width: 100%; align-items: center; gap: .5rem; margin-top: .25rem; padding: .25rem .375rem .25rem .625rem; border: 1px solid var(--border); border-radius: var(--radius-btn); color: var(--secondary-foreground); background: var(--surface-bezel); font-size: .78rem; }
 .home-photo-preview > .material-symbols-outlined { flex: 0 0 auto; color: var(--primary); }
 .home-photo-preview__name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
