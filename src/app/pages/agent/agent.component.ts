@@ -16,6 +16,28 @@ interface AgentImageSelection {
 const MAX_IMAGE_SIZE = 10 * 1024 * 1024;
 const SUPPORTED_IMAGE_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
+interface SpeechRecognitionLike {
+	lang: string;
+	interimResults: boolean;
+	maxAlternatives: number;
+	onresult: ((event: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+	onerror: ((event: { error: string }) => void) | null;
+	onend: (() => void) | null;
+	start(): void;
+	stop(): void;
+}
+
+type SpeechRecognitionConstructor = new () => SpeechRecognitionLike;
+
+function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | undefined {
+	if (typeof window === 'undefined') return undefined;
+	const browser = window as Window & {
+		SpeechRecognition?: SpeechRecognitionConstructor;
+		webkitSpeechRecognition?: SpeechRecognitionConstructor;
+	};
+	return browser.SpeechRecognition ?? browser.webkitSpeechRecognition;
+}
+
 @Component({
 	selector: 'app-agent',
 	imports: [RouterLink, TranslateDirective],
@@ -31,6 +53,8 @@ export class AgentComponent implements OnDestroy {
 	protected readonly prompt = signal('');
 	protected readonly messages = this.history.messages;
 	protected readonly pending = signal(false);
+	protected readonly voiceSupported = signal(false);
+	protected readonly isListening = signal(false);
 	protected readonly errorMessage = signal('');
 	protected readonly selectedImage = signal<AgentImageSelection | null>(null);
 	protected readonly activeConversationId = signal<string | null>(null);
@@ -49,9 +73,11 @@ export class AgentComponent implements OnDestroy {
 	private readonly _translate = inject(TranslateService);
 	private readonly _platformId = inject(PLATFORM_ID);
 	private _nextMessageId = 0;
+	private _recognition: SpeechRecognitionLike | null = null;
 	private readonly _historyReady: Promise<void>;
 
 	constructor() {
+		this.voiceSupported.set(isPlatformBrowser(this._platformId) && !!getSpeechRecognitionConstructor());
 		this._historyReady = this.auth.waitUntilReady().then(async () => {
 			if (this.auth.user()) {
 				await this.history.load();
@@ -64,6 +90,7 @@ export class AgentComponent implements OnDestroy {
 	}
 
 	ngOnDestroy() {
+		this._recognition?.stop();
 		this._releaseSelectedImage();
 	}
 
@@ -104,6 +131,55 @@ export class AgentComponent implements OnDestroy {
 	protected onSubmit(event: Event) {
 		event.preventDefault();
 		void this._submitSearch(this.prompt(), this.selectedImage()?.file ?? null);
+	}
+
+	protected onVoiceInput() {
+		if (this.isListening()) {
+			this._recognition?.stop();
+			return;
+		}
+
+		const SpeechRecognition = getSpeechRecognitionConstructor();
+		if (!SpeechRecognition) {
+			this.errorMessage.set('Voice search is unavailable in this browser.');
+			return;
+		}
+
+		const recognition = new SpeechRecognition();
+		recognition.lang = this._language.language() === 'ua' ? 'uk-UA' : 'en-US';
+		recognition.interimResults = false;
+		recognition.maxAlternatives = 1;
+		recognition.onresult = (event) => {
+			const transcript = event.results[0]?.[0]?.transcript.trim();
+			if (transcript) {
+				this.prompt.set(transcript);
+				this.errorMessage.set('');
+			}
+		};
+		recognition.onerror = (event) => {
+			if (event.error !== 'aborted') {
+				this.errorMessage.set(
+					event.error === 'not-allowed'
+						? 'Allow microphone access to use voice search.'
+						: 'Could not recognize your search. Please try again.',
+				);
+			}
+		};
+		recognition.onend = () => {
+			this.isListening.set(false);
+			if (this._recognition === recognition) this._recognition = null;
+		};
+
+		this._recognition = recognition;
+		this.isListening.set(true);
+		this.errorMessage.set('');
+		try {
+			recognition.start();
+		} catch {
+			this.isListening.set(false);
+			this._recognition = null;
+			this.errorMessage.set('Could not start the microphone. Please try again.');
+		}
 	}
 
 	protected useStarterPrompt(prompt: string) {
