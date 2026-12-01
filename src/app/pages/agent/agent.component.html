@@ -15,6 +15,28 @@
 		</div>
 	} @else {
 		<div class="agent-workspace">
+			<section class="agent-history" aria-labelledby="agent-history-title">
+				<header class="agent-history__heading">
+					<h2 id="agent-history-title"><span class="material-symbols-outlined" aria-hidden="true">history</span><span translate>Recent searches</span></h2>
+					<a routerLink="/history"><span translate>View all</span><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+				</header>
+				@if (searchHistory.isLoading()) {
+					<p class="agent-history__empty" role="status" translate>Loading recent searches…</p>
+				} @else if (recentSearches().length) {
+					<div class="agent-history__list">
+						@for (entry of recentSearches(); track entry.id) {
+							<button type="button" [disabled]="pending()" [translate]="{ ariaLabel: 'Search again', title: 'Search again' }" (click)="repeatSearch(entry)">
+								<span class="material-symbols-outlined" aria-hidden="true">{{ entry.hasImage ? 'image' : entry.inputMethod === 'voice' ? 'mic' : 'search' }}</span>
+								<span class="agent-history__query">{{ entry.query }}</span>
+								<span class="agent-history__repeat material-symbols-outlined" aria-hidden="true">replay</span>
+							</button>
+						}
+					</div>
+				} @else {
+					<p class="agent-history__empty" translate>Your recent searches will appear here.</p>
+				}
+			</section>
+
 			<div class="agent-conversation" aria-live="polite" aria-label="Agent conversation">
 				@if (!messages().length) {
 					<div class="agent-empty-state">
@@ -26,6 +48,9 @@
 					<article class="agent-message" [class.agent-message--user]="message.role === 'user'" [class.agent-message--assistant]="message.role === 'assistant'">
 						@if (message.role === 'assistant') { <span class="agent-message__avatar material-symbols-outlined" aria-hidden="true">auto_awesome</span> }
 						<div class="agent-message__body">
+							@if (message.imageName) {
+								<p class="agent-message__attachment"><span class="material-symbols-outlined" aria-hidden="true">image</span>{{ message.imageName }}</p>
+							}
 							<p>{{ message.text }}</p>
 							@if (message.videos?.length) {
 								<div class="agent-video-grid">
@@ -59,15 +84,26 @@
 			@if (!agent.isConfigured) {
 				<p class="agent-error" role="status"><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span><span translate>The SceneSeek agent is not connected yet.</span></p>
 			} @else if (errorMessage()) {
-				<p class="agent-error" role="alert"><span class="material-symbols-outlined" aria-hidden="true">error</span>{{ errorMessage() }}</p>
+				<p class="agent-error" role="alert"><span class="material-symbols-outlined" aria-hidden="true">error</span>{{ translateText(errorMessage()) }}</p>
+			}
+
+			@if (selectedImage(); as image) {
+				<div class="agent-image-preview" aria-live="polite">
+					<img [src]="image.previewUrl" [alt]="image.file.name" />
+					<span>{{ image.file.name }}</span>
+					<button type="button" [disabled]="pending()" [translate]="{ ariaLabel: 'Remove selected image', title: 'Remove selected image' }" (click)="removeImage(imageInput)"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+				</div>
 			}
 
 			<form class="agent-composer" (submit)="onSubmit($event)">
+				<input #imageInput class="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" (change)="onImageSelected($event)" />
+				<button class="agent-tool-button" type="button" [translate]="{ ariaLabel: 'Add an image to your search', title: 'Add an image to your search' }" [disabled]="pending()" (click)="imageInput.click()"><span class="material-symbols-outlined" aria-hidden="true">add_photo_alternate</span></button>
 				<label class="visually-hidden" for="agent-prompt"><span translate>Describe the footage you need</span></label>
 				<textarea id="agent-prompt" rows="1" maxlength="1200" [value]="prompt()" [disabled]="pending() || !agent.isConfigured" (input)="onPromptChange($event)" [translate]="{ placeholder: 'Describe a scene, mood, lighting, or camera movement…' }" placeholder="Describe a scene, mood, lighting, or camera movement…"></textarea>
-				<button class="agent-primary-action agent-composer__send" type="submit" [disabled]="pending() || !prompt().trim() || !agent.isConfigured" [translate]="{ ariaLabel: 'Search footage' }" aria-label="Search footage"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></button>
+				<button class="agent-tool-button agent-tool-button--voice" type="button" [class.is-listening]="isListening()" [disabled]="!voiceSupported || pending()" [attr.aria-pressed]="isListening()" [translate]="{ ariaLabel: isListening() ? 'Stop voice search' : 'Search by voice', title: isListening() ? 'Stop voice search' : 'Search by voice' }" (click)="onVoiceSearch()"><span class="material-symbols-outlined" aria-hidden="true">{{ isListening() ? 'graphic_eq' : 'mic' }}</span></button>
+				<button class="agent-primary-action agent-composer__send" type="submit" [disabled]="pending() || (!prompt().trim() && !selectedImage()) || !agent.isConfigured" [translate]="{ ariaLabel: 'Search footage' }" aria-label="Search footage"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></button>
 			</form>
-			<p class="agent-privacy-note"><span class="material-symbols-outlined" aria-hidden="true">lock</span><span translate>Your message is sent securely to the agent to search for matching footage.</span></p>
+			<p class="agent-privacy-note"><span class="material-symbols-outlined" aria-hidden="true">lock</span><span translate>Your message and optional photo are sent securely to the agent to search for matching footage.</span></p>
 		</div>
 	}
 </section>

@@ -1,5 +1,6 @@
 import { PLATFORM_ID, Service, inject } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import type { Part } from 'firebase/ai';
 import { FirebaseAuthService } from '../firebase-auth/firebase-auth.service';
 import { WikimediaCommonsService, type CommonsVideo } from '../wikimedia-commons/wikimedia-commons.service';
 import { environment } from '../../../environments/environment';
@@ -8,6 +9,11 @@ export interface AgentSearchResult {
 	message: string;
 	searchQuery: string;
 	videos: CommonsVideo[];
+}
+
+export interface AgentImageInput {
+	mimeType: string;
+	data: string;
 }
 
 const SEARCH_TOOL_NAME = 'search_wikimedia_videos';
@@ -28,7 +34,7 @@ export class SceneSeekAgentService {
 	);
 	private _appCheckInitialized = false;
 
-	async search(message: string): Promise<AgentSearchResult> {
+	async search(message: string, image?: AgentImageInput): Promise<AgentSearchResult> {
 		if (!isPlatformBrowser(this._platformId)) {
 			throw new Error('The SceneSeek agent is available in a browser.');
 		}
@@ -58,7 +64,7 @@ export class SceneSeekAgentService {
 			const model = aiSdk.getGenerativeModel(ai, {
 				model: 'gemini-3.5-flash-lite',
 				systemInstruction:
-					'You are SceneSeek, a creative footage search assistant. Always use the search_wikimedia_videos tool to find real clips before answering. Search with a short English query based on the user’s description. Reply in the user’s language. Summarize only the actual results returned by the tool. Never invent clips, links, creators, quality, or license details. If no clips are found, suggest a more specific search description.',
+					'You are SceneSeek, a creative footage search assistant. Always use the search_wikimedia_videos tool to find real clips before answering. If the user includes an image, inspect its visible subjects, setting, lighting, colors, and motion, then create a concise English search query for matching footage. Otherwise search with a short English query based on the user’s description. Reply in the user’s language. Summarize only the actual results returned by the tool. Never invent clips, links, creators, quality, or license details. If no clips are found, suggest a more specific search description.',
 				tools: [
 					{
 						functionDeclarations: [
@@ -110,7 +116,11 @@ export class SceneSeekAgentService {
 			});
 
 			this._chatSession ??= model.startChat();
-			const response = await this._chatSession.sendMessage(message);
+			const request: Part[] = [{ type: 'text', text: message }];
+			if (image) {
+				request.push({ type: 'inlineData', inlineData: image });
+			}
+			const response = await this._chatSession.sendMessage(request);
 			const answer = response.response.text().trim();
 			return {
 				message: answer || this._fallbackSummary(this._lastVideos.length, message),
