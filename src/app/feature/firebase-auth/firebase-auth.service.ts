@@ -7,6 +7,7 @@ export interface SceneSeekUser {
 	uid: string;
 	email: string | null;
 	displayName: string | null;
+	photoURL: string | null;
 }
 
 type FirebaseAuthSdk = typeof import('firebase/auth');
@@ -148,7 +149,7 @@ export class FirebaseAuthService {
 
 	private _mapUser(user: User | null): SceneSeekUser | null {
 		return user
-			? { uid: user.uid, email: user.email, displayName: user.displayName }
+			? { uid: user.uid, email: user.email, displayName: user.displayName, photoURL: user.photoURL }
 			: null;
 	}
 

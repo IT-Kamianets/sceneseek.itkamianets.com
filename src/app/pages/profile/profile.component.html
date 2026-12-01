@@ -1,13 +1,18 @@
 <section class="profile-page" aria-labelledby="profile-title">
 	<div class="profile-page__content">
 		<header class="profile-page__heading">
-			<p class="profile-page__eyebrow"><span translate>YOUR SPACE</span></p>
 			<h1 id="profile-title"><span translate>Profile</span></h1>
 			<p><span translate>Manage your account details and SceneSeek settings.</span></p>
 		</header>
 
 		<section [translate]="{ ariaLabel: 'Profile details' }" class="profile-identity" aria-label="Profile details">
-			<div class="profile-identity__avatar" aria-hidden="true">{{ initials() }}</div>
+			<div class="profile-identity__avatar" aria-hidden="true">
+				@if (auth.user()?.photoURL) {
+					<img [src]="auth.user()?.photoURL" alt="" referrerpolicy="no-referrer" />
+				} @else {
+					{{ initials() }}
+				}
+			</div>
 			<div class="profile-identity__details">
 				<p class="profile-identity__name">{{ auth.user()?.displayName || translateText('Guest mode') }}</p>
 				<p class="profile-identity__email">{{ auth.user()?.email || translateText('Sign in to sync your collections') }}</p>
@@ -23,20 +28,44 @@
 		</section>
 		@if (signOutMessage()) { <p class="profile-signout-message" role="alert">{{ translateText(signOutMessage()) }}</p> }
 
-		<details class="profile-pro">
-			<summary>
+		<section class="profile-pro" aria-labelledby="profile-plan-title">
+			<div class="profile-pro__summary">
 				<span class="profile-pro__icon material-symbols-outlined" aria-hidden="true">auto_awesome</span>
 				<span class="profile-pro__copy">
-					<span class="profile-pro__title">SceneSeek Pro <span class="profile-pro__badge">PRO</span></span>
-					<span class="profile-pro__hint"><span translate>View plan and features</span></span>
+					<span class="profile-pro__title" id="profile-plan-title"><span translate>Plan and access</span></span>
+					<span class="profile-pro__hint">{{ translateText(currentPlan() === 'pro' ? 'SceneSeek Pro' : 'Free plan') }} · <span translate>Current plan</span></span>
 				</span>
-				<span class="profile-pro__chevron material-symbols-outlined" aria-hidden="true">chevron_right</span>
-			</summary>
-			<div class="profile-pro__details">
-				<p><span translate>Review your plan status and account features.</span></p>
-				<div class="profile-pro__plan"><strong>Pro</strong><span><span translate>Current plan</span></span></div>
+				<button class="profile-plan-button" type="button" (click)="openPlanDialog()"><span translate>Choose a plan</span></button>
 			</div>
-		</details>
+		</section>
+
+		@if (planDialog(); as dialog) {
+			<div class="profile-dialog-backdrop" (click)="planDialog.set(null)">
+				<section class="profile-dialog" role="dialog" aria-modal="true" [attr.aria-labelledby]="dialog === 'plans' ? 'plan-dialog-title' : 'payment-dialog-title'" (click)="$event.stopPropagation()">
+					<button class="profile-dialog__close" type="button" [attr.aria-label]="translateText('Close')" (click)="planDialog.set(null)"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
+					@if (dialog === 'plans') {
+						<p class="profile-dialog__eyebrow"><span translate>ACCOUNT PLAN</span></p>
+						<h2 id="plan-dialog-title"><span translate>Choose your SceneSeek mode</span></h2>
+						<p class="profile-dialog__intro"><span translate>Select the plan that fits how you want to use SceneSeek.</span></p>
+						<div class="profile-plan-options">
+							<article class="profile-plan-card" [class.is-current]="currentPlan() === 'free'">
+								<div><h3><span translate>Free</span></h3><p><span translate>Search footage and use your personal library.</span></p></div>
+								<button type="button" (click)="chooseFreePlan()"><span translate>Use Free</span></button>
+							</article>
+							<article class="profile-plan-card profile-plan-card--pro">
+								<div><h3>SceneSeek Pro <span class="profile-pro__badge">PRO</span></h3><p><span translate>More creative tools and expanded access.</span></p></div>
+								<button type="button" (click)="planDialog.set('payment')"><span translate>Continue to payment</span></button>
+							</article>
+						</div>
+					} @else {
+						<p class="profile-dialog__eyebrow"><span translate>PAYMENT</span></p>
+						<h2 id="payment-dialog-title"><span translate>Payment setup</span></h2>
+						<p class="profile-dialog__intro"><span translate>Payments are not connected yet. Connect a payment provider and set plan pricing before accepting payments.</span></p>
+						<button class="profile-dialog__secondary" type="button" (click)="planDialog.set('plans')"><span translate>Back to plans</span></button>
+					}
+				</section>
+			</div>
+		}
 
 		<div class="profile-groups">
 			<section class="profile-group" aria-labelledby="profile-account-title">
@@ -51,7 +80,7 @@
 						<div class="profile-row__details">
 							<div class="profile-setting"><span><span translate>Name</span></span><span class="profile-setting__value">{{ auth.user()?.displayName || translateText('Not provided') }}</span></div>
 							<div class="profile-setting"><span><span translate>Email address</span></span><span class="profile-setting__value">{{ auth.user()?.email || translateText('Not provided') }}</span></div>
-							<div class="profile-setting"><span><span translate>Profile photo</span></span><span class="profile-setting__value"><span translate>Change photo</span> <span class="material-symbols-outlined" aria-hidden="true">chevron_right</span></span></div>
+							<div class="profile-setting"><span><span translate>Profile photo</span></span><span class="profile-setting__value">{{ auth.user()?.photoURL ? translateText('Google photo connected') : translateText('No Google photo') }}</span></div>
 						</div>
 					</details>
 

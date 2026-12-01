@@ -27,12 +27,21 @@ export class SceneSeekAgentService {
 	private readonly _commons = inject(WikimediaCommonsService);
 	private _chatSession: import('firebase/ai').ChatSession | null = null;
 	private _chatUserUid = '';
+	private _conversationHistory: Array<{ role: 'user' | 'model'; parts: Array<{ type: 'text'; text: string }> }> = [];
 	private _lastSearchQuery = '';
 	private _lastVideos: CommonsVideo[] = [];
 	readonly isConfigured = Boolean(
 		environment.firebase.apiKey && environment.firebase.projectId && environment.firebase.appId,
 	);
 	private _appCheckInitialized = false;
+
+	startConversation(history: Array<{ role: 'user' | 'assistant'; text: string }> = []) {
+		this._chatSession = null;
+		this._conversationHistory = history.map((message) => ({
+			role: message.role === 'assistant' ? 'model' : 'user',
+			parts: [{ type: 'text', text: message.text }],
+		}));
+	}
 
 	async search(message: string, image?: AgentImageInput): Promise<AgentSearchResult> {
 		if (!isPlatformBrowser(this._platformId)) {
@@ -115,7 +124,8 @@ export class SceneSeekAgentService {
 				},
 			});
 
-			this._chatSession ??= model.startChat();
+			this._chatSession ??= model.startChat({ history: this._conversationHistory });
+			this._conversationHistory = [];
 			const request: Part[] = [{ type: 'text', text: message }];
 			if (image) {
 				request.push({ type: 'inlineData', inlineData: image });
