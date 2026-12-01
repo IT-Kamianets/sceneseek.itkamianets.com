@@ -25,7 +25,6 @@ export class SceneSeekAgentService {
 	private readonly _platformId = inject(PLATFORM_ID);
 	private readonly _auth = inject(FirebaseAuthService);
 	private readonly _commons = inject(WikimediaCommonsService);
-	private _chatSession: import('firebase/ai').ChatSession | null = null;
 	private _chatUserUid = '';
 	private _conversationHistory: Array<{ role: 'user' | 'model'; parts: Array<{ type: 'text'; text: string }> }> = [];
 	private _lastSearchQuery = '';
@@ -36,8 +35,18 @@ export class SceneSeekAgentService {
 	private _appCheckInitialized = false;
 
 	startConversation(history: Array<{ role: 'user' | 'assistant'; text: string }> = []) {
-		this._chatSession = null;
-		this._conversationHistory = history.map((message) => ({
+		const normalized: Array<{ role: 'user' | 'assistant'; text: string }> = [];
+		for (const message of history) {
+			const previous = normalized.at(-1);
+			if (message.role === 'user') {
+				if (previous?.role === 'user') normalized.pop();
+				normalized.push(message);
+			} else if (previous?.role === 'user') {
+				normalized.push(message);
+			}
+		}
+		if (normalized.at(-1)?.role === 'user') normalized.pop();
+		this._conversationHistory = normalized.map((message) => ({
 			role: message.role === 'assistant' ? 'model' : 'user',
 			parts: [{ type: 'text', text: message.text }],
 		}));
@@ -52,10 +61,10 @@ export class SceneSeekAgentService {
 		}
 		const user = await this._auth.ensureAnonymousUser();
 		const userUid = user.uid;
-		if (this._chatUserUid !== userUid) {
-			this._chatSession = null;
-			this._chatUserUid = userUid;
+		if (this._chatUserUid && this._chatUserUid !== userUid) {
+			this._conversationHistory = [];
 		}
+		this._chatUserUid = userUid;
 		const { Capacitor } = await import('@capacitor/core');
 		const isNativePlatform = Capacitor.isNativePlatform();
 		if (environment.production && !isNativePlatform && !environment.firebase.appCheckSiteKey.trim()) {
@@ -128,16 +137,21 @@ Clearly distinguish creative suggestions from existing footage. Reply in the use
 				},
 			});
 
-			this._chatSession ??= model.startChat({ history: this._conversationHistory });
-			this._conversationHistory = [];
+			const chatSession = model.startChat({ history: this._conversationHistory });
 			const request: Part[] = [{ type: 'text', text: message }];
 			if (image) {
 				request.push({ type: 'inlineData', inlineData: image });
 			}
-			const response = await this._chatSession.sendMessage(request);
+			const response = await chatSession.sendMessage(request);
 			const answer = response.response.text().trim();
+			const responseMessage = answer || this._fallbackSummary(this._lastVideos.length, message);
+			this._conversationHistory = [
+				...this._conversationHistory,
+				{ role: 'user', parts: [{ type: 'text', text: message }] },
+				{ role: 'model', parts: [{ type: 'text', text: responseMessage }] },
+			];
 			return {
-				message: answer || this._fallbackSummary(this._lastVideos.length, message),
+				message: responseMessage,
 				searchQuery: this._lastSearchQuery,
 				videos: this._lastVideos,
 			};
