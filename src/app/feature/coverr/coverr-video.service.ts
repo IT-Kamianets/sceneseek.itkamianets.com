@@ -1,7 +1,5 @@
-import { PLATFORM_ID, Service, inject } from '@angular/core';
-import { isPlatformBrowser } from '@angular/common';
+import { Service } from '@angular/core';
 import type { SavedScene } from '../saved-scenes/saved-scenes.service';
-import { environment } from '../../../environments/environment';
 
 interface CoverrUrls {
 	mp4?: string;
@@ -131,35 +129,8 @@ export function videoPlaybackVariants(scene: SavedScene): VideoPlaybackVariant[]
 
 @Service()
 export class CoverrVideoService {
-	private readonly _platformId = inject(PLATFORM_ID);
-
-	async search(query: string): Promise<CoverrVideo[]> {
-		const cleanQuery = query.trim();
-		if (!cleanQuery) {
-			return [];
-		}
-
-		return this._fetchVideos(
-			new URLSearchParams({
-				[environment.production ? 'q' : 'query']: cleanQuery,
-				page_size: '12',
-				urls: 'true',
-			}),
-		);
-	}
-
 	async popularVideos(): Promise<CoverrVideo[]> {
-		if (environment.production) {
-			return this._fetchRecommendationsSnapshot();
-		}
-
-		return this._fetchVideos(
-			new URLSearchParams({
-				sort: 'popular',
-				page_size: '12',
-				urls: 'true',
-			}),
-		);
+		return this._fetchRecommendationsSnapshot();
 	}
 
 	private async _fetchRecommendationsSnapshot(): Promise<CoverrVideo[]> {
@@ -170,30 +141,6 @@ export class CoverrVideoService {
 			throw new Error(`Could not load recommendations (${response.status}).`);
 		}
 		const data = (await response.json()) as CoverrSearchResponse;
-		return this._mapVideos(data);
-	}
-
-	private async _fetchVideos(params: URLSearchParams): Promise<CoverrVideo[]> {
-		if (!isPlatformBrowser(this._platformId)) {
-			return [];
-		}
-		const requestUrl = environment.production
-			? `${environment.coverrApiUrl}?${params.toString()}`
-			: `/coverr-api/videos?${params.toString()}`;
-		const response = await fetch(requestUrl, {
-			headers: { Accept: 'application/json' },
-		});
-		if (!response.ok) {
-			if (response.status === 401 || response.status === 403) {
-				throw new Error('Coverr has no local API key or access.');
-			}
-			throw new Error(`Coverr API returned an error ${response.status}.`);
-		}
-		const data = (await response.json()) as CoverrSearchResponse;
-		if (data.error) {
-			throw new Error(data.error);
-		}
-
 		return this._mapVideos(data);
 	}
 

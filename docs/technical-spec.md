@@ -216,13 +216,13 @@ SceneSeek — навчальний вебпроєкт, що демонструє
 | Тема | `ThemeService` з `@wawjs/ngx-ui`; підключені світла й темна палітри |
 | Переклади | `@wawjs/ngx-translate`; наразі лише українська; структуру зберігати готовою до майбутнього перемикача мови в налаштуваннях акаунту |
 | Іконки | Material Symbols Outlined |
-| Статичні дані | JSON у `src/data/`; bootstrap може отримувати дані через наявний RegionIT API та використовувати локальний fallback |
+| Статичні дані | JSON у `src/data/`; bootstrap читає локальний профіль компанії без зовнішнього сервера |
 | Деплой | GitHub Actions → GitHub Pages; публікується `dist/app/browser` |
 | Node/npm | README репозиторію рекомендує Node.js 20+ і npm 11+ |
 
 У production build генеруються browser- і server-виводи (`dist/app/browser`, `dist/app/server`), але GitHub Pages розгортає prerendered browser-вивід. За потреби SSR-сервер запускається окремо командою `node dist/app/server/server.mjs`; у поточному сценарії статичного хостингу це не потрібно.
 
-Наявний bootstrap-запит до `${environment.apiUrl}/api/regionit/bootstrap/${environment.companyId}` стосується завантаження профілю/даних сайту з локальним fallback. Це не підтверджує наявність SceneSeek backend API.
+Ініціалізація профілю сайту читає локальні дані з `src/data/company/company.json`; окремий bootstrap API не використовується.
 
 ### 6.2. Поточна структура клієнта
 

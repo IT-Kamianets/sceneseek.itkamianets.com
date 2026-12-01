@@ -94,7 +94,7 @@
 			@if (providerNotice()) { <p class="home-search__message" role="status">{{ translateText(providerNotice()) }}</p> }
 
 			@if ((pageMode === 'search' && commonsLoading()) || (pageMode === 'explore' && recommendationsLoading())) {
-				<div class="home-empty-state" role="status"><span class="material-symbols-outlined" aria-hidden="true">progress_activity</span><p>{{ translateText(pageMode === 'search' ? 'Searching Coverr and Wikimedia Commons…' : 'Loading popular videos from Coverr…') }}</p></div>
+				<div class="home-empty-state" role="status"><span class="material-symbols-outlined" aria-hidden="true">progress_activity</span><p>{{ translateText(pageMode === 'search' ? 'Searching Wikimedia Commons…' : 'Loading featured footage…') }}</p></div>
 			} @else if (pageMode === 'search' && commonsError()) {
 				<div class="home-empty-state" role="alert"><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span><p>{{ translateText(commonsError()) }}</p><button class="home-reset-action" type="button" (click)="retryCommonsSearch()"><span translate>Try again</span></button></div>
 			} @else if (recommendations().length) {

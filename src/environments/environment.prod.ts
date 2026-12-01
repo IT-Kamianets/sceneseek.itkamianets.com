@@ -1,28 +1,24 @@
 export const environment: {
-	apiUrl: string;
-	coverrApiUrl: string;
 	appVersion: string;
 	production: boolean;
-	companyId: string;
 	firebase: {
 		apiKey: string;
 		authDomain: string;
 		projectId: string;
 		appId: string;
+		appCheckSiteKey: string;
 	};
 	defaultLanguage: string;
 	languages: AppLanguage[];
 } = {
-	apiUrl: 'https://it.webart.work',
-	coverrApiUrl: 'https://europe-west1-sceneseek-8719f.cloudfunctions.net/coverrSearch',
 	appVersion: '1.0.0',
 	production: true,
-	companyId: 'demo',
 	firebase: {
 		apiKey: 'AIzaSyCH9VU0W_Gxmul_8wBlOSyB0EVEFZOfTRg',
 		authDomain: 'sceneseek-8719f.firebaseapp.com',
 		projectId: 'sceneseek-8719f',
 		appId: '1:437369214201:web:791d02470c5172dfb17e28',
+		appCheckSiteKey: '6Le6fzsuAAAAAM99yqg_19_WO79tlvmS86UV-8F9',
 	},
 	defaultLanguage: 'en',
 	languages: [

@@ -1,0 +1,167 @@
+import { PLATFORM_ID, Service, inject } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { FirebaseAuthService } from '../firebase-auth/firebase-auth.service';
+import { WikimediaCommonsService, type CommonsVideo } from '../wikimedia-commons/wikimedia-commons.service';
+import { environment } from '../../../environments/environment';
+
+export interface AgentSearchResult {
+	message: string;
+	searchQuery: string;
+	videos: CommonsVideo[];
+}
+
+const SEARCH_TOOL_NAME = 'search_wikimedia_videos';
+const MAX_SEARCH_QUERY_LENGTH = 160;
+const MAX_AGENT_RESULTS = 8;
+
+@Service()
+export class SceneSeekAgentService {
+	private readonly _platformId = inject(PLATFORM_ID);
+	private readonly _auth = inject(FirebaseAuthService);
+	private readonly _commons = inject(WikimediaCommonsService);
+	private _chatSession: import('firebase/ai').ChatSession | null = null;
+	private _chatUserUid = '';
+	private _lastSearchQuery = '';
+	private _lastVideos: CommonsVideo[] = [];
+	readonly isConfigured = Boolean(
+		environment.firebase.apiKey && environment.firebase.projectId && environment.firebase.appId,
+	);
+	private _appCheckInitialized = false;
+
+	async search(message: string): Promise<AgentSearchResult> {
+		if (!isPlatformBrowser(this._platformId)) {
+			throw new Error('The SceneSeek agent is available in a browser.');
+		}
+		if (!this.isConfigured) {
+			throw new Error('Firebase AI Logic is not configured for this app yet.');
+		}
+		await this._auth.waitUntilReady();
+		if (!this._auth.user()) {
+			throw new Error('Sign in to use the SceneSeek agent.');
+		}
+		const userUid = this._auth.user()!.uid;
+		if (this._chatUserUid !== userUid) {
+			this._chatSession = null;
+			this._chatUserUid = userUid;
+		}
+		if (environment.production && !environment.firebase.appCheckSiteKey.trim()) {
+			throw new Error('Add the reCAPTCHA Enterprise site key to the Firebase app settings first.');
+		}
+
+		this._lastSearchQuery = '';
+		this._lastVideos = [];
+		try {
+			const [appSdk, aiSdk] = await Promise.all([import('firebase/app'), import('firebase/ai')]);
+			const app = appSdk.getApps()[0] ?? appSdk.initializeApp(environment.firebase);
+			await this._initializeAppCheck(app);
+			const ai = aiSdk.getAI(app, { backend: new aiSdk.GoogleAIBackend() });
+			const model = aiSdk.getGenerativeModel(ai, {
+				model: 'gemini-3.5-flash-lite',
+				systemInstruction:
+					'You are SceneSeek, a creative footage search assistant. Always use the search_wikimedia_videos tool to find real clips before answering. Search with a short English query based on the user’s description. Reply in the user’s language. Summarize only the actual results returned by the tool. Never invent clips, links, creators, quality, or license details. If no clips are found, suggest a more specific search description.',
+				tools: [
+					{
+						functionDeclarations: [
+							{
+								name: SEARCH_TOOL_NAME,
+								description:
+									'Search Wikimedia Commons for real video files matching the described visual scene.',
+								parameters: {
+									type: aiSdk.SchemaType.OBJECT,
+									properties: {
+										query: {
+											type: aiSdk.SchemaType.STRING,
+											description: 'A concise English query describing visible subjects, setting, light, and motion.',
+										},
+									},
+									required: ['query'],
+								},
+								functionReference: async (args: { query?: string }) => {
+									const query = typeof args.query === 'string'
+										? args.query.trim().slice(0, MAX_SEARCH_QUERY_LENGTH)
+										: '';
+									this._lastSearchQuery = query;
+									this._lastVideos = query
+										? (await this._commons.searchVideos(query)).slice(0, MAX_AGENT_RESULTS)
+										: [];
+									return {
+										count: this._lastVideos.length,
+										results: this._lastVideos.map((video) => ({
+											title: video.title,
+											duration: video.duration,
+											quality: video.quality,
+											orientation: video.orientation,
+											author: video.authorName,
+											license: video.licenseName,
+											sourceUrl: video.sourcePageUrl,
+										})),
+									};
+								},
+							},
+						],
+					},
+				],
+				toolConfig: {
+					functionCallingConfig: {
+						mode: aiSdk.FunctionCallingMode.ANY,
+						allowedFunctionNames: [SEARCH_TOOL_NAME],
+					},
+				},
+			});
+
+			this._chatSession ??= model.startChat();
+			const response = await this._chatSession.sendMessage(message);
+			const answer = response.response.text().trim();
+			return {
+				message: answer || this._fallbackSummary(this._lastVideos.length, message),
+				searchQuery: this._lastSearchQuery,
+				videos: this._lastVideos,
+			};
+		} catch (error) {
+			throw new Error(this._friendlyError(error));
+		}
+	}
+
+	private async _initializeAppCheck(
+		app: import('firebase/app').FirebaseApp,
+	) {
+		const siteKey = environment.firebase.appCheckSiteKey.trim();
+		if (this._appCheckInitialized) {
+			return;
+		}
+		if (!environment.production) {
+			(globalThis as typeof globalThis & { FIREBASE_APPCHECK_DEBUG_TOKEN?: boolean }).FIREBASE_APPCHECK_DEBUG_TOKEN = true;
+		}
+		const appCheckSdk = await import('firebase/app-check');
+		appCheckSdk.initializeAppCheck(app, {
+			provider: new appCheckSdk.ReCaptchaEnterpriseProvider(siteKey || 'debug'),
+			isTokenAutoRefreshEnabled: true,
+		});
+		this._appCheckInitialized = true;
+	}
+
+	private _friendlyError(error: unknown): string {
+		const message = error instanceof Error ? error.message : '';
+		if (/app.?check|403|permission denied/iu.test(message)) {
+			return 'Firebase App Check is not set up for SceneSeek yet. Add the web app site key and register the local debug token.';
+		}
+		if (/quota|429|resource exhausted/iu.test(message)) {
+			return 'The Gemini free-tier limit has been reached for now. Please try again later.';
+		}
+		if (/AI Logic|generativelanguage|API has not been used|not enabled/iu.test(message)) {
+			return 'Enable Firebase AI Logic with the Gemini Developer API in the Firebase Console, then try again.';
+		}
+		return message || 'The SceneSeek agent could not complete the search. Please try again.';
+	}
+
+	private _fallbackSummary(count: number, prompt: string): string {
+		if (/[\u0400-\u04ff]/u.test(prompt)) {
+			return count
+				? `Знайдено відеофрагментів: ${count}. Відкрий джерело, щоб переглянути умови використання.`
+				: 'Відповідних відео не знайдено. Спробуй додати більше деталей про сцену.';
+		}
+		return count
+			? `Found ${count} video ${count === 1 ? 'match' : 'matches'}. Open a source page to review its usage terms.`
+			: 'No matching videos found. Try adding more visual details to your description.';
+	}
+}

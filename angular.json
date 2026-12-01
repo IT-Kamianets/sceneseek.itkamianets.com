@@ -100,8 +100,7 @@
 				"serve": {
 					"builder": "@angular/build:dev-server",
 					"options": {
-						"prebundle": false,
-						"proxyConfig": "tools/coverr-proxy.cjs"
+						"prebundle": false
 					},
 					"configurations": {
 						"production": {

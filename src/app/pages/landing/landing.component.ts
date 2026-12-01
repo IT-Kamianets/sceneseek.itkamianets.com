@@ -624,32 +624,19 @@ export class LandingComponent {
 		this.commonsError.set('');
 		this.providerNotice.set('');
 		this.commonsLoading.set(true);
-		const [coverrResult, commonsResult] = await Promise.allSettled([
-			this._coverr.search(query),
-			this._wikimediaCommons.searchVideos(query),
-		]);
+		const commonsResult = await Promise.resolve(this._wikimediaCommons.searchVideos(query)).then(
+			(value) => ({ status: 'fulfilled' as const, value }),
+			(reason: unknown) => ({ status: 'rejected' as const, reason }),
+		);
 		if (request !== this._searchRequest) {
 			return;
 		}
 
-		const videos: SavedScene[] = [];
-		if (coverrResult.status === 'fulfilled') {
-			videos.push(...coverrResult.value);
-		}
 		if (commonsResult.status === 'fulfilled') {
-			videos.push(...commonsResult.value);
-		}
-		this._commonsVideos.set(videos.map((video) => this._toRecommendation(video)));
-
-		if (coverrResult.status === 'rejected' && commonsResult.status === 'fulfilled') {
-			this.providerNotice.set(
-				'Coverr is temporarily unavailable. Showing videos from Wikimedia Commons.',
-			);
-		} else if (commonsResult.status === 'rejected' && coverrResult.status === 'fulfilled') {
-			this.providerNotice.set('Wikimedia Commons is temporarily unavailable. Showing Coverr results.');
-		} else if (coverrResult.status === 'rejected' && commonsResult.status === 'rejected') {
+			this._commonsVideos.set(commonsResult.value.map((video) => this._toRecommendation(video)));
+		} else {
 			this.commonsError.set(
-				'Could not load videos. Check your connection and local Coverr API key, then try again.',
+				'Could not load videos from Wikimedia Commons. Check your connection and try again.',
 			);
 		}
 		this.commonsLoading.set(false);
@@ -676,11 +663,11 @@ export class LandingComponent {
 				this._coverrRecommendations.set(videos.map((video) => this._toCoverrRecommendation(video)));
 			} else {
 				this._coverrRecommendations.set([]);
-				this.providerNotice.set('Could not load recommendations from Coverr. Showing sample scenes instead.');
+				this.providerNotice.set('Could not load featured footage. Showing sample scenes instead.');
 			}
 		} catch {
 			this._coverrRecommendations.set([]);
-			this.providerNotice.set('Coverr is unavailable. Showing sample scenes instead.');
+			this.providerNotice.set('Featured footage is unavailable. Showing sample scenes instead.');
 		} finally {
 			this.recommendationsLoading.set(false);
 		}

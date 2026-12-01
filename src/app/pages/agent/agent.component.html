@@ -1,17 +1,73 @@
 <section class="agent-page" aria-labelledby="agent-title">
 	<header class="agent-page__heading">
-		<p class="agent-page__eyebrow"><span translate>SCENESEEK CREATIVE COPILOT</span></p>
+		<p class="agent-page__eyebrow"><span class="material-symbols-outlined" aria-hidden="true">auto_awesome</span><span translate>SCENESEEK CREATIVE COPILOT</span></p>
 		<h1 id="agent-title"><span translate>AI agent</span></h1>
 		<p><span translate>Describe the footage you need and get creative help from your SceneSeek copilot.</span></p>
 	</header>
 
-	<div class="agent-frame-shell">
-		<iframe
-			[translate]="{ title: 'SceneSeek AI agent' }"
-			class="agent-frame"
-			src="https://chatbot.getmindpal.com/sceneseek-ai---creative-copilot-1795040614728-yabz9vNor3nqzgB6?theme=dark"
-			allow="clipboard-read; clipboard-write; microphone"
-			loading="lazy"
-		></iframe>
-	</div>
+	@if (!auth.authReady()) {
+		<div class="agent-state" role="status"><span class="material-symbols-outlined" aria-hidden="true">progress_activity</span><span translate>Checking your account…</span></div>
+	} @else if (!auth.user()) {
+		<div class="agent-state agent-state--sign-in">
+			<span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
+			<p translate>Sign in to search for footage with the SceneSeek agent.</p>
+			<a routerLink="/auth/login" class="agent-primary-action"><span translate>Sign in</span><span class="material-symbols-outlined" aria-hidden="true">arrow_forward</span></a>
+		</div>
+	} @else {
+		<div class="agent-workspace">
+			<div class="agent-conversation" aria-live="polite" aria-label="Agent conversation">
+				@if (!messages().length) {
+					<div class="agent-empty-state">
+						<span class="material-symbols-outlined" aria-hidden="true">movie_filter</span>
+						<p translate>Describe a scene and the agent will search the footage library for matching clips.</p>
+					</div>
+				}
+				@for (message of messages(); track message.id) {
+					<article class="agent-message" [class.agent-message--user]="message.role === 'user'" [class.agent-message--assistant]="message.role === 'assistant'">
+						@if (message.role === 'assistant') { <span class="agent-message__avatar material-symbols-outlined" aria-hidden="true">auto_awesome</span> }
+						<div class="agent-message__body">
+							<p>{{ message.text }}</p>
+							@if (message.videos?.length) {
+								<div class="agent-video-grid">
+									@for (video of message.videos; track video.id) {
+										<article class="agent-video-card">
+											@if (video.videoUrl) {
+												<video controls preload="none" [poster]="video.thumbnailUrl || ''" [src]="video.videoUrl"></video>
+											} @else if (video.thumbnailUrl) {
+												<img [src]="video.thumbnailUrl" [alt]="video.title" loading="lazy" />
+											}
+										<div class="agent-video-card__content">
+											<h2>{{ video.title }}</h2>
+											<p>{{ video.duration }} s <span aria-hidden="true">·</span> {{ video.quality }} <span aria-hidden="true">·</span> {{ video.orientation }}</p>
+												<div class="agent-video-card__actions">
+													<a [href]="video.sourcePageUrl" target="_blank" rel="noopener noreferrer"><span translate>View on Wikimedia Commons</span><span class="material-symbols-outlined" aria-hidden="true">open_in_new</span></a>
+													<button type="button" [disabled]="savedScenes.busyIds().includes(video.id)" [attr.aria-pressed]="savedScenes.isSaved(video.id)" (click)="toggleSaved(video)"><span class="material-symbols-outlined" aria-hidden="true">{{ savedScenes.isSaved(video.id) ? 'bookmark_added' : 'bookmark_add' }}</span><span translate>{{ savedScenes.isSaved(video.id) ? 'Saved' : 'Save' }}</span></button>
+												</div>
+										</div>
+										</article>
+									}
+								</div>
+							}
+						</div>
+					</article>
+				}
+				@if (pending()) {
+					<div class="agent-thinking" role="status"><span class="agent-thinking__dots" aria-hidden="true"><i></i><i></i><i></i></span><span translate>Searching the footage library…</span></div>
+				}
+			</div>
+
+			@if (!agent.isConfigured) {
+				<p class="agent-error" role="status"><span class="material-symbols-outlined" aria-hidden="true">cloud_off</span><span translate>The SceneSeek agent is not connected yet.</span></p>
+			} @else if (errorMessage()) {
+				<p class="agent-error" role="alert"><span class="material-symbols-outlined" aria-hidden="true">error</span>{{ errorMessage() }}</p>
+			}
+
+			<form class="agent-composer" (submit)="onSubmit($event)">
+				<label class="visually-hidden" for="agent-prompt"><span translate>Describe the footage you need</span></label>
+				<textarea id="agent-prompt" rows="1" maxlength="1200" [value]="prompt()" [disabled]="pending() || !agent.isConfigured" (input)="onPromptChange($event)" [translate]="{ placeholder: 'Describe a scene, mood, lighting, or camera movement…' }" placeholder="Describe a scene, mood, lighting, or camera movement…"></textarea>
+				<button class="agent-primary-action agent-composer__send" type="submit" [disabled]="pending() || !prompt().trim() || !agent.isConfigured" [translate]="{ ariaLabel: 'Search footage' }" aria-label="Search footage"><span class="material-symbols-outlined" aria-hidden="true">arrow_upward</span></button>
+			</form>
+			<p class="agent-privacy-note"><span class="material-symbols-outlined" aria-hidden="true">lock</span><span translate>Your message is sent securely to the agent to search for matching footage.</span></p>
+		</div>
+	}
 </section>
