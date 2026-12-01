@@ -3,7 +3,8 @@
 	"version": "22.0.1",
 	"scripts": {
 		"start": "ng serve",
-		"build": "ng build --configuration=production && node tools/seo/generate-static-seo.mjs"
+		"build": "ng build --configuration=production && node tools/seo/generate-static-seo.mjs",
+		"assets:android": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor #0c0a1b --iconBackgroundColorDark #0c0a1b --splashBackgroundColor #0c0a1b --splashBackgroundColorDark #0c0a1b --logoSplashScale 0.28"
 	},
 	"dependencies": {
 		"@angular/cdk": "^22.2.1",
@@ -31,6 +32,7 @@
 		"@angular/build": "22.2.2",
 		"@angular/cli": "22.2.2",
 		"@angular/compiler-cli": "22.2.1",
+		"@capacitor/assets": "^4.0.0",
 		"@capacitor/cli": "^8.6.3",
 		"@tailwindcss/postcss": "4.1.12",
 		"@types/express": "5.0.1",
