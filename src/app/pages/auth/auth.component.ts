@@ -76,7 +76,7 @@ export class AuthComponent {
 		this.isSubmitting.set(true);
 		this.clearMessage();
 		try {
-			await this._auth.signInWithGoogle();
+			await this._auth.signInWithGoogle(this.mode() !== 'login');
 			await this._router.navigateByUrl(this._safeReturnUrl());
 		} catch (error) {
 			this.formError.set(true);

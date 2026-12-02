@@ -59,6 +59,7 @@ export class FirebaseAuthService {
 	}
 
 	async signIn(email: string, password: string) {
+		await this.waitUntilReady();
 		const { auth, sdk } = await this._getAuth();
 		try {
 			const credential = await sdk.signInWithEmailAndPassword(auth, email.trim(), password);
@@ -68,13 +69,14 @@ export class FirebaseAuthService {
 		}
 	}
 
-	async signInWithGoogle() {
+	async signInWithGoogle(preserveGuestData = true) {
+		await this.waitUntilReady();
 		const { auth, sdk } = await this._getAuth();
 		try {
 			const provider = new sdk.GoogleAuthProvider();
 			provider.setCustomParameters({ prompt: 'select_account' });
 			const currentUser = auth.currentUser;
-			const credential = currentUser?.isAnonymous
+			const credential = currentUser?.isAnonymous && preserveGuestData
 				? await sdk.linkWithPopup(currentUser, provider)
 				: await sdk.signInWithPopup(auth, provider);
 			this.user.set(this._mapUser(credential.user));
@@ -106,6 +108,7 @@ export class FirebaseAuthService {
 	}
 
 	async createAccount(email: string, password: string, displayName: string) {
+		await this.waitUntilReady();
 		const { auth, sdk } = await this._getAuth();
 		try {
 			const currentUser = auth.currentUser;
