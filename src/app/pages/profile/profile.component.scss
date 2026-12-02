@@ -466,6 +466,11 @@
 		padding: 0;
 	}
 
+	/* Account actions also carry the edit class; keep them full-width on mobile. */
+	.profile-identity__actions .profile-identity__action-button {
+		width: 100%;
+	}
+
 	.profile-identity__edit span:last-child {
 		position: absolute;
 		width: 1px;
