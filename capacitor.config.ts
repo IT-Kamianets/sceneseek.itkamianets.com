@@ -5,6 +5,10 @@ const config: CapacitorConfig = {
   appName: 'SceneSeek',
   webDir: 'dist/app/browser',
   plugins: {
+    FirebaseAuthentication: {
+      skipNativeAuth: true,
+      providers: ['google.com'],
+    },
     SystemBars: {
       insetsHandling: 'css',
       initialViewportFitValueHint: 'cover',

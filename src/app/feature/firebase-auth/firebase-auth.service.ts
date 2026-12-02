@@ -1,5 +1,6 @@
 import { PLATFORM_ID, Service, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
+import { Capacitor } from '@capacitor/core';
 import type { Auth, User } from 'firebase/auth';
 import { environment } from '../../../environments/environment';
 
@@ -73,6 +74,20 @@ export class FirebaseAuthService {
 		await this.waitUntilReady();
 		const { auth, sdk } = await this._getAuth();
 		try {
+			if (Capacitor.isNativePlatform()) {
+				const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
+				const result = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+				const idToken = result.credential?.idToken;
+				if (!idToken) throw new Error('Google did not return a sign-in token. Please try again.');
+				const credential = sdk.GoogleAuthProvider.credential(idToken, result.credential?.accessToken);
+				const currentUser = auth.currentUser;
+				const authResult = currentUser?.isAnonymous && preserveGuestData
+					? await sdk.linkWithCredential(currentUser, credential)
+					: await sdk.signInWithCredential(auth, credential);
+				this.user.set(this._mapUser(authResult.user));
+				return;
+			}
+
 			const provider = new sdk.GoogleAuthProvider();
 			provider.setCustomParameters({ prompt: 'select_account' });
 			const currentUser = auth.currentUser;
@@ -158,7 +173,18 @@ export class FirebaseAuthService {
 			if (user.isAnonymous) {
 				// Anonymous users only need the explicit confirmation in the profile dialog.
 			} else if (providerIds.includes('google.com')) {
-				await sdk.reauthenticateWithPopup(user, new sdk.GoogleAuthProvider());
+				if (Capacitor.isNativePlatform()) {
+					const { FirebaseAuthentication } = await import('@capacitor-firebase/authentication');
+					const result = await FirebaseAuthentication.signInWithGoogle({ skipNativeAuth: true });
+					const idToken = result.credential?.idToken;
+					if (!idToken) throw new Error('Google did not return a sign-in token. Please try again.');
+					await sdk.reauthenticateWithCredential(
+						user,
+						sdk.GoogleAuthProvider.credential(idToken, result.credential?.accessToken),
+					);
+				} else {
+					await sdk.reauthenticateWithPopup(user, new sdk.GoogleAuthProvider());
+				}
 			} else if (providerIds.includes('password') && user.email && password) {
 				await sdk.reauthenticateWithCredential(user, sdk.EmailAuthProvider.credential(user.email, password));
 			} else if (providerIds.includes('password')) {
@@ -207,9 +233,12 @@ export class FirebaseAuthService {
 	private async _createAuth(): Promise<{ auth: Auth; sdk: FirebaseAuthSdk }> {
 		const [appSdk, sdk] = await Promise.all([import('firebase/app'), import('firebase/auth')]);
 		const app = appSdk.getApps()[0] ?? appSdk.initializeApp(this._firebaseConfig);
-		const auth = sdk.getAuth(app);
+		const isNative = Capacitor.isNativePlatform();
+		const auth = isNative
+			? sdk.initializeAuth(app, { persistence: sdk.indexedDBLocalPersistence })
+			: sdk.getAuth(app);
 		auth.languageCode = 'en';
-		await sdk.setPersistence(auth, sdk.browserLocalPersistence);
+		if (!isNative) await sdk.setPersistence(auth, sdk.browserLocalPersistence);
 		sdk.onAuthStateChanged(auth, (user) => {
 			this.user.set(this._mapUser(user));
 			this._markAuthReady();
