@@ -1,5 +1,5 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
-import { Component, effect, inject } from '@angular/core';
+import { Component, effect, inject, signal } from '@angular/core';
 import { PLATFORM_ID } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
@@ -17,6 +17,19 @@ import { FirebaseAuthService } from './feature/firebase-auth/firebase-auth.servi
 	imports: [RouterOutlet, TopbarComponent, BottomNavComponent, AuthPromptComponent],
 	styleUrl: './app.component.scss',
 	template: `
+		@if (showNativeIntro()) {
+			<div class="native-intro" aria-hidden="true">
+				<div class="native-intro__glow"></div>
+				<div class="native-intro__content">
+					<div class="native-intro__logo-wrap">
+						<span class="native-intro__spark">✦</span>
+						<img class="native-intro__logo" src="/sceneseek-logo.jpg" alt="" />
+					</div>
+					<div class="native-intro__wordmark">SceneSeek</div>
+					<div class="native-intro__tagline">FIND <i>·</i> SEARCH <i>·</i> CREATE</div>
+				</div>
+			</div>
+		}
 		<div class="app-frame flex min-h-[100dvh]">
 			<div class="flex min-w-0 flex-1 flex-col">
 				<app-topbar />
@@ -30,6 +43,7 @@ import { FirebaseAuthService } from './feature/firebase-auth/firebase-auth.servi
 	`,
 })
 export class App {
+	protected readonly showNativeIntro = signal(false);
 	private readonly _canonicalService = inject(CanonicalService);
 	private readonly _document = inject(DOCUMENT);
 	private readonly _platformId = inject(PLATFORM_ID);
@@ -38,6 +52,10 @@ export class App {
 	private readonly _firebaseAuth = inject(FirebaseAuthService);
 
 	constructor() {
+		if (isPlatformBrowser(this._platformId) && Capacitor.isNativePlatform()) {
+			this.showNativeIntro.set(true);
+			window.setTimeout(() => this.showNativeIntro.set(false), 2400);
+		}
 		this._canonicalService.initialize();
 		this._themeService.init();
 		void this._firebaseAuth.initialize();
