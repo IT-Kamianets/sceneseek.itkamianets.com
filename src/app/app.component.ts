@@ -1,7 +1,7 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Component, effect, inject, signal } from '@angular/core';
 import { PLATFORM_ID } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { CanonicalService } from '@wawjs/ngx-default';
 import { LanguageService } from '@wawjs/ngx-translate';
@@ -11,6 +11,7 @@ import { BottomNavComponent } from './layouts/bottom-nav/bottom-nav.component';
 import { AuthPromptComponent } from './layouts/auth-prompt/auth-prompt.component';
 import { TopbarComponent } from './layouts/topbar/topbar.component';
 import { FirebaseAuthService } from './feature/firebase-auth/firebase-auth.service';
+import { filter, take } from 'rxjs';
 
 @Component({
 	selector: 'app-root',
@@ -50,11 +51,33 @@ export class App {
 	private readonly _languageService = inject(LanguageService);
 	private readonly _themeService = inject(ThemeService);
 	private readonly _firebaseAuth = inject(FirebaseAuthService);
+	private readonly _router = inject(Router);
 
 	constructor() {
 		if (isPlatformBrowser(this._platformId) && Capacitor.isNativePlatform()) {
 			this.showNativeIntro.set(true);
 			window.setTimeout(() => this.showNativeIntro.set(false), 2400);
+			const openFirstRun = () => {
+				let isComplete = false;
+				try {
+					isComplete = window.localStorage.getItem('sceneseek.native-onboarding.v1') === 'complete';
+				} catch {
+					// Keep onboarding available if local storage cannot be read.
+				}
+				if (!isComplete && this._router.url === '/') {
+					void this._router.navigateByUrl('/welcome', { replaceUrl: true });
+				}
+			};
+			if (this._router.navigated) {
+				openFirstRun();
+			} else {
+				this._router.events
+					.pipe(
+						filter((event): event is NavigationEnd => event instanceof NavigationEnd),
+						take(1),
+					)
+					.subscribe(openFirstRun);
+			}
 		}
 		this._canonicalService.initialize();
 		this._themeService.init();

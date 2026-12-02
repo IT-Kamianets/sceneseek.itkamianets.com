@@ -1,0 +1,45 @@
+:host { position: fixed; z-index: 20000; inset: 0; display: block; }
+.welcome { position: relative; display: grid; min-height: 100%; overflow-y: auto; place-items: center; padding: calc(1.25rem + env(safe-area-inset-top,0px)) 1rem calc(1.25rem + env(safe-area-inset-bottom,0px)); color: #f8f4ff; background: radial-gradient(ellipse at 50% 5%,rgb(117 67 174 / 26%),transparent 27rem),#0c0a1b; isolation: isolate; }
+.welcome__glow { position: absolute; z-index: -1; top: 10%; left: 50%; width: min(92vw,38rem); aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle,rgb(152 88 218 / 18%),transparent 68%); filter: blur(12px); pointer-events: none; }
+.welcome__content { width: min(100%,32rem); margin: auto; }
+.welcome__brand { display: flex; width: fit-content; align-items: center; gap: .7rem; margin: 0 auto 1.5rem; color: #fff; font-family: Georgia,'Times New Roman',serif; font-size: 1.25rem; }
+.welcome__brand img { border-radius: .9rem; object-fit: cover; }
+.welcome__panel { padding: clamp(1.25rem,5vw,2rem); border: 1px solid rgb(187 139 237 / 20%); border-radius: 1.5rem; background: linear-gradient(145deg,rgb(29 20 43 / 96%),rgb(15 12 25 / 98%)); box-shadow: 0 1.5rem 4rem rgb(0 0 0 / 32%); }
+.welcome__eyebrow { display: flex; align-items: center; gap: .45rem; margin: 0 0 .75rem; color: #bd8cff; font-size: .65rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; }
+.welcome__eyebrow .material-symbols-outlined { font-size: 1rem; }
+.welcome__panel h1 { max-width: 25rem; margin: 0; font: 400 clamp(2rem,8vw,2.7rem)/1.08 Georgia,'Times New Roman',serif; letter-spacing: -.045em; }
+.welcome__description { margin: .8rem 0 1.35rem; color: #b9afc9; font-size: .88rem; line-height: 1.55; }
+.welcome__action { display: flex; width: 100%; min-height: 3.1rem; align-items: center; justify-content: center; gap: .65rem; border: 1px solid transparent; border-radius: .85rem; font: inherit; font-size: .83rem; font-weight: 650; text-decoration: none; cursor: pointer; transition: transform 160ms ease,border-color 160ms ease,background 160ms ease; }
+.welcome__action:active { transform: scale(.985); }
+.welcome__action:disabled,.welcome__skip:disabled { opacity: .55; cursor: wait; }
+.welcome__action--google { color: #f6f2fb; border-color: #453951; background: #171321; }
+.welcome__action--google:hover,.welcome__action--secondary:hover { border-color: #a778dc; background: #21182e; }
+.welcome__google-mark { display: grid; width: 1.35rem; height: 1.35rem; place-items: center; border-radius: 50%; color: #6441a5; background: #fff; font-size: .86rem; font-weight: 800; }
+.welcome__divider { display: flex; align-items: center; gap: .7rem; margin: 1rem 0; color: #8f859c; font-size: .69rem; }
+.welcome__divider::before,.welcome__divider::after { height: 1px; flex: 1; background: #342b3d; content: ''; }
+.welcome__account-links { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+.welcome__action--secondary { min-height: 2.9rem; color: #e9e1f3; border-color: #41344d; background: #14111d; font-size: .76rem; }
+.welcome__action--secondary .material-symbols-outlined { color: #bd8cff; font-size: 1.1rem; }
+.welcome__guest,.welcome__skip { display: flex; min-height: 2.8rem; align-items: center; justify-content: center; gap: .4rem; margin: .8rem auto 0; padding: 0 .5rem; border: 0; color: #caa8ff; background: transparent; font: inherit; font-size: .78rem; cursor: pointer; }
+.welcome__guest .material-symbols-outlined { font-size: 1rem; transition: transform 150ms ease; }
+.welcome__guest:hover .material-symbols-outlined { transform: translateX(3px); }
+.welcome__footnote { margin: .9rem 0 0; color: #92879e; font-size: .68rem; text-align: center; }
+.welcome__error { margin: .85rem 0 0; color: #ff9aab; font-size: .75rem; line-height: 1.45; }
+.welcome__error--account { padding: 0 .4rem; text-align: center; }
+.welcome__panel--survey { padding-top: 1.15rem; }
+.welcome__back { display: inline-flex; align-items: center; gap: .25rem; margin: 0 0 .9rem; padding: .35rem 0; border: 0; color: #bdb0ca; background: transparent; font: inherit; font-size: .75rem; cursor: pointer; }
+.welcome__back .material-symbols-outlined { font-size: 1rem; }
+.welcome__interest-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .55rem; }
+.welcome__interest { position: relative; display: flex; min-width: 0; min-height: 4.25rem; align-items: center; gap: .65rem; padding: .7rem .75rem; border: 1px solid #392f45; border-radius: .9rem; color: #e5ddeb; background: rgb(15 12 23 / 82%); font: inherit; font-size: .76rem; text-align: left; cursor: pointer; transition: border-color 150ms ease,background 150ms ease,transform 150ms ease; }
+.welcome__interest:active { transform: scale(.98); }
+.welcome__interest > .material-symbols-outlined:first-child { flex: 0 0 auto; color: #b987f7; font-size: 1.35rem; }
+.welcome__interest.is-selected { border-color: #aa75f5; color: #fff; background: rgb(115 70 164 / 24%); box-shadow: inset 0 0 0 1px rgb(170 117 245 / 18%); }
+.welcome__check { display: none; margin-left: auto; color: #d1aaff; font-size: 1rem; }
+.welcome__interest.is-selected .welcome__check { display: inline-block; }
+.welcome__survey-actions { display: grid; gap: .2rem; margin-top: .9rem; }
+.welcome__action--primary { color: #fff; background: linear-gradient(110deg,#aa7cff,#7443bb); box-shadow: 0 .5rem 1.4rem rgb(125 74 190 / 24%); }
+.welcome__action--primary:disabled { box-shadow: none; }
+.welcome__skip { min-height: 2.25rem; margin-top: 0; color: #aa9bb8; font-size: .72rem; }
+@media (max-height: 720px) { .welcome { place-items: start center; } .welcome__brand { margin-bottom: .9rem; } .welcome__panel { padding: 1.15rem; } .welcome__description { margin: .55rem 0 .9rem; } .welcome__interest { min-height: 3.5rem; } }
+@media (max-width: 360px) { .welcome__account-links { grid-template-columns: 1fr; } .welcome__action--secondary { min-height: 2.65rem; } .welcome__interest { gap: .45rem; padding-inline: .55rem; font-size: .7rem; } }
+@media (prefers-reduced-motion: reduce) { .welcome__action,.welcome__interest,.welcome__guest .material-symbols-outlined { transition: none; } }
