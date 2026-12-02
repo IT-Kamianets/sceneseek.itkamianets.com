@@ -1,6 +1,6 @@
-<main class="home-page" [attr.aria-labelledby]="pageMode === 'explore' ? 'hero-title' : 'home-title'" (document:pointerdown)="onDocumentPointerDown($event)">
+<main class="home-page" [attr.aria-labelledby]="pageMode === 'explore' && !isNativeApp ? 'hero-title' : pageMode === 'search' ? 'home-title' : 'recommendations-title'" (document:pointerdown)="onDocumentPointerDown($event)">
 	<div class="home-content">
-		@if (pageMode === 'explore') {
+		@if (pageMode === 'explore' && !isNativeApp) {
 		<section class="home-hero-track" aria-labelledby="hero-title">
 			<div class="home-hero-stage">
 				<div class="hero-orbit hero-orbit--outer" aria-hidden="true"></div>
