@@ -187,18 +187,7 @@
 @media (min-width: 621px) and (max-width: 800px) { .home-preview-dialog__layout { grid-template-columns: minmax(0,1.4fr) minmax(14rem,.8fr); gap: 1rem; } .home-preview-dialog__info { gap: .7rem; } }
 @media (max-width: 620px) {
 	.home-page { padding: 0 .875rem 2rem; }
-	.home-hero-track { --hero-bleed: .875rem; height: 128svh; margin-left: -.875rem; }
-	.home-hero-stage { height: calc(100svh - 3.5rem); min-height: 31rem; border-radius: 0 0 1.1rem 1.1rem; }
-	.hero-orbit { width: 108vw; }
-	.hero-orbit--inner { width: 82vw; }
-	.hero-star { top: 27%; }
-	.hero-brand__eyebrow { font-size: .55rem; letter-spacing: .17em; }
-	.hero-brand h1 { font-size: clamp(3.7rem,19vw,6rem); }
-	.hero-brand__tagline { font-size: .5rem; letter-spacing: .35em; }
-	.hero-object--play { top: 34%; left: 7%; width: 3.8rem; }
-	.hero-object--clapper { top: 32%; right: 7%; width: 4.4rem; }
-	.hero-object--frame { right: 13%; bottom: 19%; width: 2.8rem; }
-	.hero-scroll-cue { bottom: 1.2rem; white-space: nowrap; }
+	.home-hero-track { display: none; }
 	.home-search-track { padding-inline: .875rem; }
 	.home-search-stage { padding-block: 2rem; }
 	.home-header { margin-bottom: 1.15rem; }
