@@ -205,6 +205,9 @@ Clearly distinguish creative suggestions from existing footage. Reply in the use
 		const message = error instanceof Error ? error.message : '';
 		if (/app.?check|403|permission denied/iu.test(message)) {
 			if (isNativePlatform) {
+				if (environment.production) {
+					return 'Android production build uses Play Integrity. For emulator testing, build with npm run build:android and register the latest Android debug token in Firebase App Check.';
+				}
 				return 'Firebase App Check для Android ще не налаштований. Зареєструй Android-застосунок у Firebase та додай debug token.';
 			}
 			return 'Firebase App Check is not set up for SceneSeek yet. Add the web app site key and register the local debug token.';

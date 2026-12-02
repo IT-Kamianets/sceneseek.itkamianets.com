@@ -4,6 +4,7 @@
 	"scripts": {
 		"start": "ng serve",
 		"build": "ng build --configuration=production && node tools/seo/generate-static-seo.mjs",
+		"build:android": "ng build --configuration=development",
 		"assets:android": "capacitor-assets generate --android --assetPath assets --iconBackgroundColor #0c0a1b --iconBackgroundColorDark #0c0a1b --splashBackgroundColor #0c0a1b --splashBackgroundColorDark #0c0a1b --logoSplashScale 0.28"
 	},
 	"dependencies": {
