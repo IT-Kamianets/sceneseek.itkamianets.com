@@ -24,7 +24,7 @@ import { filter, take } from 'rxjs';
 				<div class="native-intro__content">
 					<div class="native-intro__logo-wrap">
 						<span class="native-intro__spark">✦</span>
-						<img class="native-intro__logo" src="/sceneseek-logo.jpg" alt="" />
+						<img class="native-intro__logo" src="/sceneseek-splash-mark.png" alt="" />
 					</div>
 					<div class="native-intro__wordmark">SceneSeek</div>
 					<div class="native-intro__tagline">FIND <i>·</i> SEARCH <i>·</i> CREATE</div>
