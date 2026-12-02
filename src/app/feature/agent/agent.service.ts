@@ -67,7 +67,7 @@ export class SceneSeekAgentService {
 		this._chatUserUid = userUid;
 		const { Capacitor } = await import('@capacitor/core');
 		const isNativePlatform = Capacitor.isNativePlatform();
-		if (environment.production && !environment.firebase.appCheckSiteKey.trim()) {
+		if (environment.production && !isNativePlatform && !environment.firebase.appCheckSiteKey.trim()) {
 			throw new Error('Add the reCAPTCHA Enterprise site key to the Firebase app settings first.');
 		}
 
@@ -171,13 +171,10 @@ Clearly distinguish creative suggestions from existing footage. Reply in the use
 			return;
 		}
 		const appCheckSdk = await import('firebase/app-check');
-		// Capacitor's native plugin uses Play Integrity on Android, which requires
-		// Play Console setup. Keep its debug provider for local builds, but use the
-		// already-registered web reCAPTCHA Enterprise provider for production WebViews.
-		if (isNativePlatform && !environment.production) {
+		if (isNativePlatform) {
 			const { FirebaseAppCheck } = await import('@capacitor-firebase/app-check');
 			await FirebaseAppCheck.initialize({
-				debugToken: true,
+				debugToken: !environment.production,
 				isTokenAutoRefreshEnabled: true,
 			});
 			const provider = new appCheckSdk.CustomProvider({
@@ -211,7 +208,7 @@ Clearly distinguish creative suggestions from existing footage. Reply in the use
 		if (/app.?check|403|permission denied/iu.test(message)) {
 			if (isNativePlatform) {
 				if (environment.production) {
-					return 'Firebase App Check could not verify this app. Check that localhost is allowed for the SceneSeek reCAPTCHA Enterprise key and that the web app is registered in Firebase App Check.';
+					return 'Android production build uses Play Integrity. For emulator testing, build with npm run build:android and register the latest Android debug token in Firebase App Check.';
 				}
 				return 'Firebase App Check для Android ще не налаштований. Зареєструй Android-застосунок у Firebase та додай debug token.';
 			}
