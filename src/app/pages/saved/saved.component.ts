@@ -2,7 +2,8 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 import { FirebaseAuthService } from '../../feature/firebase-auth/firebase-auth.service';
-import { SavedScenesService } from '../../feature/saved-scenes/saved-scenes.service';
+import { SavedScenesService, type SavedScene } from '../../feature/saved-scenes/saved-scenes.service';
+import { VideoDownloadService } from '../../feature/video-download/video-download.service';
 
 const normalizeSearchText = (value: string) =>
 	value
@@ -21,6 +22,7 @@ export class SavedComponent {
 	private readonly _translate = inject(TranslateService);
 	protected readonly auth = inject(FirebaseAuthService);
 	protected readonly saved = inject(SavedScenesService);
+	protected readonly downloads = inject(VideoDownloadService);
 	protected readonly activeFolder = signal('all');
 	protected readonly searchQuery = signal('');
 	protected readonly sortOrder = signal<'newest' | 'oldest' | 'title'>('newest');
@@ -87,6 +89,10 @@ export class SavedComponent {
 		} catch {
 			// The service provides the user-facing error message.
 		}
+	}
+
+	protected downloadVideo(scene: SavedScene) {
+		void this.downloads.download(scene).catch(() => undefined);
 	}
 
 	protected async createFolder(event: SubmitEvent) {

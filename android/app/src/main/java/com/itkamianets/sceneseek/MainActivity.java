@@ -9,6 +9,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         seedSharedTestAppCheckToken();
+        registerPlugin(VideoDownloaderPlugin.class);
         super.onCreate(savedInstanceState);
     }
 

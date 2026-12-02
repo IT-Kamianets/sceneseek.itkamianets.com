@@ -2,6 +2,7 @@ import { Component, ElementRef, ViewChild, inject, signal } from '@angular/core'
 import { Router } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 import { FirebaseAuthService } from '../../feature/firebase-auth/firebase-auth.service';
+import { VideoDownloadService } from '../../feature/video-download/video-download.service';
 import {
 	videoPlaybackVariants,
 	type VideoPlaybackVariant,
@@ -20,6 +21,7 @@ import {
 export class HistoryComponent {
 	protected readonly auth = inject(FirebaseAuthService);
 	protected readonly history = inject(SearchHistoryService);
+	protected readonly downloads = inject(VideoDownloadService);
 	protected readonly selectedViewedScene = signal<ViewedScene | null>(null);
 	protected readonly playbackQuality = signal<VideoPlaybackVariant['key']>('max');
 	private readonly _router = inject(Router);
@@ -142,6 +144,10 @@ export class HistoryComponent {
 		this.playbackQuality.set(
 			(event.target as HTMLSelectElement).value === 'preview' ? 'preview' : 'max',
 		);
+	}
+
+	protected downloadVideo(scene: ViewedScene) {
+		void this.downloads.download(scene, this.selectedVideoUrl(scene)).catch(() => undefined);
 	}
 
 	protected closeViewed() {

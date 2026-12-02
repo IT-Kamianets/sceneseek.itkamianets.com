@@ -165,6 +165,9 @@
 		@if (saved.message()) {
 			<p class="saved-notice" role="alert">{{ translateText(saved.message()) }}</p>
 		}
+		@if (downloads.message()) {
+			<p class="saved-notice" role="status">{{ translateText(downloads.message()) }}</p>
+		}
 
 		@if (filteredScenes().length) {
 			<div class="saved-grid">
@@ -191,6 +194,7 @@
 								</p>
 								<p class="saved-card__date">{{ savedDateLabel(item.savedAt) }}</p>
 								@if (item.sourcePageUrl) { <a class="saved-card__source" [href]="item.sourcePageUrl" target="_blank" rel="noopener noreferrer"><span translate>Source page</span></a> } @else { <span class="saved-card__source-placeholder" aria-hidden="true"></span> }
+								@if (item.videoUrl) { <button class="saved-card__download" type="button" [disabled]="downloads.isDownloading()" (click)="downloadVideo(item)"><span class="material-symbols-outlined" aria-hidden="true">download</span><span translate>Download video</span></button> }
 							</div>
 							<div class="saved-card__actions">
 								<label class="folder-move">

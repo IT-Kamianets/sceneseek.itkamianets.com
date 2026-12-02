@@ -177,6 +177,9 @@
 .home-preview-dialog__save { display: inline-flex; width: 100%; min-height: 2.8rem; align-items: center; justify-content: center; gap: .45rem; margin-top: auto; border: 1px solid color-mix(in oklch,var(--primary) 70%,white 8%); border-radius: var(--radius-btn); color: var(--primary-foreground); background: linear-gradient(135deg,color-mix(in oklch,var(--primary) 88%,white),var(--primary) 64%,color-mix(in oklch,var(--primary) 75%,black)); font: inherit; font-size: .8rem; cursor: pointer; box-shadow: var(--shadow-action); }
 .home-preview-dialog__save:hover { box-shadow: var(--shadow-action),0 0 1.4rem color-mix(in oklch,var(--primary) 28%,transparent); }
 .home-preview-dialog__save .material-symbols-outlined { font-size: 1.1rem; }
+.home-preview-dialog__download { display: inline-flex; width: 100%; min-height: 2.65rem; align-items: center; justify-content: center; gap: .45rem; border: 1px solid var(--border); border-radius: var(--radius-btn); color: var(--foreground); background: color-mix(in oklch,var(--card) 85%,transparent); font: inherit; font-size: .78rem; cursor: pointer; }
+.home-preview-dialog__download:disabled { opacity: .6; cursor: wait; }
+.video-download-notice { margin: .25rem 0 0; color: var(--muted-foreground); font-size: .75rem; line-height: 1.5; }
 .home-preview-dialog:focus { outline: none; }
 .home-search button:focus-visible,.home-filter:focus-within,.home-category:focus-visible,.home-save:focus-visible,.home-reset-action:focus-visible,.home-video__preview:focus-visible,.home-preview-dialog button:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) {

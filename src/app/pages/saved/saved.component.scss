@@ -180,6 +180,7 @@
 .saved-card__actions { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; margin-top: auto; padding-top: 0.65rem; border-top: 1px solid var(--border); }
 .saved-card__actions .folder-move { margin: 0; }
 .saved-card__actions .folder-move select { width: min(13rem, 100%); min-height: 2.35rem; }
+.saved-card__download { align-self: flex-start; margin-top: .2rem; }
 .saved-card__actions .remove-scene { min-height: 2.35rem; }
 .saved-card__body button,
 .saved-empty a {

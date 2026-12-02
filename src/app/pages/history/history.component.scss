@@ -487,6 +487,9 @@
 	font-size: 0.75rem;
 	text-decoration: none;
 }
+.history-view-dialog__download { display: inline-flex; min-height: 2.6rem; align-items: center; justify-content: center; gap: .4rem; margin-top: 1rem; padding: .5rem .8rem; border: 1px solid var(--border); border-radius: .7rem; color: var(--foreground); background: var(--card); font: inherit; font-size: .78rem; cursor: pointer; }
+.history-view-dialog__download:disabled { opacity: .6; cursor: wait; }
+.video-download-notice { margin: .35rem 0 0; color: var(--muted-foreground); font-size: .75rem; line-height: 1.5; }
 .history-view-dialog__play {
 	position: absolute;
 	z-index: 1;

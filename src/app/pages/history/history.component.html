@@ -254,6 +254,8 @@
 					</div>
 				</dl>
 				@if (scene.sourcePageUrl) { <p class="history-view-dialog__attribution"><span translate>Source:</span> {{ scene.provider }}<br /><span translate>Creator:</span> {{ scene.authorName }}<br /><span translate>License:</span> <a [href]="scene.licenseUrl || scene.sourcePageUrl" target="_blank" rel="noopener noreferrer">{{ scene.licenseName }}</a></p><a class="history-view-dialog__source" [href]="scene.sourcePageUrl" target="_blank" rel="noopener noreferrer"><span translate>View source page</span> <span class="material-symbols-outlined" aria-hidden="true">open_in_new</span></a> }
+				@if (scene.videoUrl) { <button class="history-view-dialog__download" type="button" [disabled]="downloads.isDownloading()" (click)="downloadVideo(scene)"><span class="material-symbols-outlined" aria-hidden="true">download</span><span translate>Download video</span></button> }
+				@if (downloads.message()) { <p class="video-download-notice" role="status">{{ translateText(downloads.message()) }}</p> }
 			</div>
 		}
 	</dialog>

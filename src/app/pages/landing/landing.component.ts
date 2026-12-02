@@ -25,6 +25,7 @@ import {
 	SearchHistorySortOrder,
 } from '../../feature/search-history/search-history.service';
 import { SavedScene, SavedScenesService } from '../../feature/saved-scenes/saved-scenes.service';
+import { VideoDownloadService } from '../../feature/video-download/video-download.service';
 import {
 	CoverrVideoService,
 	videoPlaybackVariants,
@@ -332,6 +333,7 @@ export class LandingComponent {
 	private readonly _coverr = inject(CoverrVideoService);
 	private readonly _wikimediaCommons = inject(WikimediaCommonsService);
 	protected readonly savedScenes = inject(SavedScenesService);
+	protected readonly downloads = inject(VideoDownloadService);
 	private readonly _destroyRef = inject(DestroyRef);
 	private _recognition: SpeechRecognitionLike | null = null;
 	private _searchRequest = 0;
@@ -720,6 +722,10 @@ export class LandingComponent {
 		this.playbackQuality.set(
 			(event.target as HTMLSelectElement).value === 'preview' ? 'preview' : 'max',
 		);
+	}
+
+	protected downloadVideo(scene: SavedScene, url = scene.videoUrl) {
+		void this.downloads.download(scene, url).catch(() => undefined);
 	}
 
 	protected onRecommendationKeydown(event: KeyboardEvent, item: Recommendation) {

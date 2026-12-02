@@ -5,6 +5,7 @@ import { SceneSeekAgentService } from '../../feature/agent/agent.service';
 import { AgentHistoryService, type AgentConversation, type AgentConversationMessage } from '../../feature/agent/agent-history.service';
 import { FirebaseAuthService } from '../../feature/firebase-auth/firebase-auth.service';
 import { SavedScenesService, type SavedScene } from '../../feature/saved-scenes/saved-scenes.service';
+import { VideoDownloadService } from '../../feature/video-download/video-download.service';
 import type { CommonsVideo } from '../../feature/wikimedia-commons/wikimedia-commons.service';
 
 interface AgentImageSelection {
@@ -48,6 +49,7 @@ export class AgentComponent implements OnDestroy {
 	protected readonly agent = inject(SceneSeekAgentService);
 	protected readonly history = inject(AgentHistoryService);
 	protected readonly savedScenes = inject(SavedScenesService);
+	protected readonly downloads = inject(VideoDownloadService);
 	private readonly _language = inject(LanguageService);
 	protected readonly prompt = signal('');
 	protected readonly messages = this.history.messages;
@@ -257,6 +259,10 @@ export class AgentComponent implements OnDestroy {
 			videoMimeType: video.videoMimeType,
 		};
 		void this.savedScenes.toggle(scene);
+	}
+
+	protected downloadVideo(video: CommonsVideo) {
+		void this.downloads.download(video).catch(() => undefined);
 	}
 
 	private async _submitSearch(text: string, imageFile: File | null) {
