@@ -6,7 +6,6 @@ import { environment } from '../../../environments/environment';
 import { FirebaseAuthService } from '../../feature/firebase-auth/firebase-auth.service';
 
 type ProfileTheme = 'light' | 'dark';
-type PlanDialog = 'plans' | 'payment' | null;
 
 @Component({
 	selector: 'app-profile',
@@ -30,8 +29,6 @@ export class ProfileComponent {
 	protected readonly accountDeleteConfirmed = signal(false);
 	protected readonly accountDeleteBusy = signal(false);
 	protected readonly accountDeleteError = signal('');
-	protected readonly planDialog = signal<PlanDialog>(null);
-	protected readonly currentPlan = signal<'free' | 'pro'>('free');
 	protected readonly initials = computed(() => {
 		const label = this.auth.user()?.displayName ?? this.auth.user()?.email ?? 'SceneSeek';
 		return label.split(/[\s@._-]+/u).filter(Boolean).slice(0, 2).map((part) => part[0]?.toLocaleUpperCase('en')).join('') || 'SS';
@@ -48,15 +45,6 @@ export class ProfileComponent {
 
 	protected setTheme(mode: ProfileTheme) {
 		this._themeService.setMode(mode);
-	}
-
-	protected chooseFreePlan() {
-		this.currentPlan.set('free');
-		this.planDialog.set(null);
-	}
-
-	protected openPlanDialog() {
-		this.planDialog.set('plans');
 	}
 
 	protected async setLanguage(language: string) {

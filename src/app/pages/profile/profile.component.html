@@ -33,45 +33,6 @@
 		</section>
 		@if (signOutMessage()) { <p class="profile-signout-message" role="alert">{{ translateText(signOutMessage()) }}</p> }
 
-		<section class="profile-pro" aria-labelledby="profile-plan-title">
-			<div class="profile-pro__summary">
-				<span class="profile-pro__icon material-symbols-outlined" aria-hidden="true">auto_awesome</span>
-				<span class="profile-pro__copy">
-					<span class="profile-pro__title" id="profile-plan-title"><span translate>Plan and access</span></span>
-					<span class="profile-pro__hint">{{ translateText(currentPlan() === 'pro' ? 'SceneSeek Pro' : 'Free plan') }} · <span translate>Current plan</span></span>
-				</span>
-				<button class="profile-plan-button" type="button" (click)="openPlanDialog()"><span translate>Choose a plan</span></button>
-			</div>
-		</section>
-
-		@if (planDialog(); as dialog) {
-			<div class="profile-dialog-backdrop" (click)="planDialog.set(null)">
-				<section class="profile-dialog" role="dialog" aria-modal="true" [attr.aria-labelledby]="dialog === 'plans' ? 'plan-dialog-title' : 'payment-dialog-title'" (click)="$event.stopPropagation()">
-					<button class="profile-dialog__close" type="button" [attr.aria-label]="translateText('Close')" (click)="planDialog.set(null)"><span class="material-symbols-outlined" aria-hidden="true">close</span></button>
-					@if (dialog === 'plans') {
-						<p class="profile-dialog__eyebrow"><span translate>ACCOUNT PLAN</span></p>
-						<h2 id="plan-dialog-title"><span translate>Choose your SceneSeek mode</span></h2>
-						<p class="profile-dialog__intro"><span translate>Select the plan that fits how you want to use SceneSeek.</span></p>
-						<div class="profile-plan-options">
-							<article class="profile-plan-card" [class.is-current]="currentPlan() === 'free'">
-								<div><h3><span translate>Free</span></h3><p><span translate>Search footage and use your personal library.</span></p></div>
-								<button type="button" (click)="chooseFreePlan()"><span translate>Use Free</span></button>
-							</article>
-							<article class="profile-plan-card profile-plan-card--pro">
-								<div><h3>SceneSeek Pro <span class="profile-pro__badge">PRO</span></h3><p><span translate>More creative tools and expanded access.</span></p></div>
-								<button type="button" (click)="planDialog.set('payment')"><span translate>Continue to payment</span></button>
-							</article>
-						</div>
-					} @else {
-						<p class="profile-dialog__eyebrow"><span translate>PAYMENT</span></p>
-						<h2 id="payment-dialog-title"><span translate>Payment setup</span></h2>
-						<p class="profile-dialog__intro"><span translate>Payments are not connected yet. Connect a payment provider and set plan pricing before accepting payments.</span></p>
-						<button class="profile-dialog__secondary" type="button" (click)="planDialog.set('plans')"><span translate>Back to plans</span></button>
-					}
-				</section>
-			</div>
-		}
-
 		@if (accountDeleteOpen()) {
 			<div class="profile-dialog-backdrop" (click)="closeAccountDeleteDialog()">
 				<section class="profile-dialog profile-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="account-delete-title" (click)="$event.stopPropagation()">
