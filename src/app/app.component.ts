@@ -34,7 +34,7 @@ import { filter, take } from 'rxjs';
 		<div class="app-frame flex min-h-[100dvh]">
 			<div class="flex min-w-0 flex-1 flex-col">
 				<app-topbar />
-				<main class="flex-1 pb-28">
+				<main class="min-w-0 flex-1 pb-28">
 					<router-outlet />
 				</main>
 			</div>
