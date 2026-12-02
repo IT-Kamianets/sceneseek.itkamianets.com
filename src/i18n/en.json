@@ -401,5 +401,12 @@
 	"Try a prompt": "Try a prompt",
 	"Suggest 5 short video topics about travel": "Suggest 5 short video topics about travel",
 	"Plan a 30-second video about a rainy city": "Plan a 30-second video about a rainy city",
-	"Suggest shots and a visual mood for a product video": "Suggest shots and a visual mood for a product video"
+	"Suggest shots and a visual mood for a product video": "Suggest shots and a visual mood for a product video",
+	"Create account with email": "Create account with email",
+	"Sign in with an existing account": "Sign in with an existing account",
+	"Link or create an account to sync your saved scenes, folders, and history.": "Link or create an account to sync your saved scenes, folders, and history.",
+	"Connect Google or create an email account to keep your search history synced.": "Connect Google or create an email account to keep your search history synced.",
+	"Connect Google or create an email account to keep your saved scenes synced.": "Connect Google or create an email account to keep your saved scenes synced.",
+	"Connecting Google or creating a new email account keeps your current guest data. Signing in to an existing account does not merge guest data.": "Connecting Google or creating a new email account keeps your current guest data. Signing in to an existing account does not merge guest data.",
+	"Link or create an account to sync your saved scenes, folders, and history. To keep guest data, create a new email account or connect Google; signing in to an existing account does not merge it.": "Link or create an account to sync your saved scenes, folders, and history. To keep guest data, create a new email account or connect Google; signing in to an existing account does not merge it."
 }

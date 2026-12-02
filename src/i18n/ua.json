@@ -401,5 +401,12 @@
 	"Try a prompt": "Спробуйте запит",
 	"Suggest 5 short video topics about travel": "Запропонуй 5 тем для коротких відео про подорожі",
 	"Plan a 30-second video about a rainy city": "Склади план 30-секундного відео про дощове місто",
-	"Suggest shots and a visual mood for a product video": "Запропонуй кадри й настрій для рекламного відео"
+	"Suggest shots and a visual mood for a product video": "Запропонуй кадри й настрій для рекламного відео",
+	"Create account with email": "Створити акаунт через email",
+	"Sign in with an existing account": "Увійти в наявний акаунт",
+	"Link or create an account to sync your saved scenes, folders, and history.": "Під’єднай або створи акаунт, щоб синхронізувати збережені сцени, папки та історію.",
+	"Connect Google or create an email account to keep your search history synced.": "Під’єднай Google або створи акаунт через email, щоб синхронізувати історію пошуку.",
+	"Connect Google or create an email account to keep your saved scenes synced.": "Під’єднай Google або створи акаунт через email, щоб синхронізувати збережені сцени.",
+	"Connecting Google or creating a new email account keeps your current guest data. Signing in to an existing account does not merge guest data.": "Під’єднання Google або створення нового акаунта через email збереже поточні гостьові дані. Вхід у наявний акаунт не об’єднає їх автоматично.",
+	"Link or create an account to sync your saved scenes, folders, and history. To keep guest data, create a new email account or connect Google; signing in to an existing account does not merge it.": "Під’єднай або створи акаунт, щоб синхронізувати збережені сцени, папки та історію. Щоб зберегти гостьові дані, створи новий акаунт через email або під’єднай Google; вхід у наявний акаунт не об’єднає їх автоматично."
 }

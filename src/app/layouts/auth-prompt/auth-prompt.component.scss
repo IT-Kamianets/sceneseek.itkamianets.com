@@ -86,6 +86,16 @@
 	line-height: 1.55;
 }
 
+.auth-prompt__sync-note,
+.auth-prompt__error {
+	margin: 0.5rem 0 0;
+	color: var(--c-text-muted);
+	font-size: 0.75rem;
+	line-height: 1.5;
+}
+
+.auth-prompt__error { color: var(--destructive); }
+
 .auth-prompt__actions {
 	display: grid;
 	gap: 0.625rem;
@@ -107,7 +117,30 @@
 	text-decoration: none;
 }
 
+.auth-prompt__google-mark {
+	font-size: 1.05rem;
+	font-weight: 700;
+	color: #4285f4;
+}
+
+.auth-prompt__button:disabled { opacity: 0.65; cursor: wait; }
+
+.auth-prompt__email-login {
+	display: block;
+	padding: 0.3rem;
+	color: var(--primary);
+	font-size: 0.8rem;
+	text-align: center;
+	text-decoration: none;
+}
+
+.auth-prompt__email-login:hover { text-decoration: underline; }
+
 .auth-prompt__button--primary {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.65rem;
 	border-color: var(--primary);
 	background: var(--primary);
 	color: var(--primary-foreground);
@@ -144,6 +177,7 @@
 }
 
 .auth-prompt__button:focus-visible,
+.auth-prompt__email-login:focus-visible,
 .auth-prompt__close:focus-visible,
 .auth-prompt__dismiss:focus-visible {
 	outline: 2px solid var(--ring);

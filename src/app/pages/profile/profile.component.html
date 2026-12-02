@@ -15,13 +15,21 @@
 			</div>
 			<div class="profile-identity__details">
 				<p class="profile-identity__name">{{ auth.user()?.displayName || translateText('Guest mode') }}</p>
-				<p class="profile-identity__email">{{ auth.user()?.email || translateText('Sign in to sync your collections') }}</p>
+				<p class="profile-identity__email">{{ auth.user()?.email || translateText('Link or create an account to sync your saved scenes, folders, and history.') }}</p>
 			</div>
-			@if (auth.user()?.isAnonymous) {
-				<button class="profile-identity__edit" type="button" [disabled]="googleLinkBusy()" (click)="connectGoogle()">
-					<span class="material-symbols-outlined" aria-hidden="true">link</span>
-					<span translate>{{ googleLinkBusy() ? 'Connecting…' : 'Connect Google' }}</span>
-				</button>
+			@if (auth.user()?.isAnonymous || !auth.user()) {
+				<div class="profile-identity__actions">
+					<button class="profile-identity__edit profile-identity__action-button" type="button" [disabled]="googleLinkBusy()" (click)="connectGoogle()">
+						<span class="material-symbols-outlined" aria-hidden="true">link</span>
+						<span translate>{{ googleLinkBusy() ? 'Connecting…' : 'Connect Google' }}</span>
+					</button>
+					<a class="profile-identity__edit profile-identity__action-button" routerLink="/auth/register" [queryParams]="{ returnUrl: '/profile' }">
+						<span class="material-symbols-outlined" aria-hidden="true">person_add</span>
+						<span translate>Create account with email</span>
+					</a>
+					<a class="profile-identity__signin" routerLink="/auth/login" [queryParams]="{ returnUrl: '/profile' }"><span translate>Sign in with an existing account</span></a>
+				</div>
+				<p class="profile-identity__sync-note"><span translate>Connecting Google or creating a new email account keeps your current guest data. Signing in to an existing account does not merge guest data.</span></p>
 			} @else if (auth.user()) {
 				<button [translate]="{ ariaLabel: 'Edit profile' }" class="profile-identity__edit" type="button" aria-label="Edit profile">
 					<span class="material-symbols-outlined" aria-hidden="true">edit</span>

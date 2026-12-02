@@ -111,6 +111,36 @@
 	font-size: 1rem;
 }
 
+.profile-identity__actions {
+	display: flex;
+	flex: 0 1 auto;
+	flex-wrap: wrap;
+	justify-content: flex-end;
+	gap: 0.45rem;
+}
+
+.profile-identity__action-button {
+	white-space: nowrap;
+}
+
+.profile-identity__signin {
+	flex: 1 0 100%;
+	color: var(--primary);
+	font-size: 0.72rem;
+	text-align: right;
+	text-decoration: none;
+}
+
+.profile-identity__signin:hover { text-decoration: underline; }
+
+.profile-identity__sync-note {
+	flex: 1 0 100%;
+	margin: 0;
+	color: var(--c-text-muted);
+	font-size: 0.7rem;
+	line-height: 1.45;
+}
+
 .profile-dialog__secondary {
 	min-height: 2.375rem;
 	padding: 0 0.875rem;
@@ -378,6 +408,7 @@
 }
 
 .profile-identity__edit:focus-visible,
+.profile-identity__signin:focus-visible,
 .profile-row summary:focus-visible,
 .profile-account-actions button:focus-visible,
 .profile-theme-options button:focus-visible {
@@ -391,9 +422,28 @@
 	}
 
 	.profile-identity {
+		flex-wrap: wrap;
 		gap: 0.6875rem;
 		padding: 0.875rem;
 	}
+
+	.profile-identity__details { flex: 1 1 calc(100% - 3.6rem); }
+
+	.profile-identity__actions {
+		flex: 1 0 100%;
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+	}
+
+	.profile-identity__action-button {
+		width: auto;
+		min-width: 0;
+		justify-content: center;
+		padding-inline: 0.5rem;
+		font-size: 0.68rem;
+	}
+
+	.profile-identity__signin { text-align: center; }
 
 	.profile-identity__avatar {
 		width: 2.875rem;
@@ -412,6 +462,15 @@
 		height: 1px;
 		overflow: hidden;
 		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.profile-identity__action-button span:last-child {
+		position: static;
+		width: auto;
+		height: auto;
+		overflow: visible;
+		clip-path: none;
 		white-space: nowrap;
 	}
 

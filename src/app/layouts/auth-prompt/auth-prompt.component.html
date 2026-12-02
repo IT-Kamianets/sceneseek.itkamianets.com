@@ -24,21 +24,24 @@
 			<p class="auth-prompt__eyebrow">SceneSeek</p>
 			<h2 id="auth-prompt-title"><span translate>Sign in to SceneSeek</span></h2>
 			<p class="auth-prompt__description" id="auth-prompt-description">
-				@if (prompt.reason() === 'history') {
-					<span translate>Sign in or create an account to view your search history.</span>
-				} @else {
-					<span translate>Sign in or create an account to save scenes to your collection.</span>
-				}
+				@if (prompt.reason() === 'history') { <span translate>Connect Google or create an email account to keep your search history synced.</span> }
+				@else { <span translate>Connect Google or create an email account to keep your saved scenes synced.</span> }
 			</p>
+			<p class="auth-prompt__sync-note"><span translate>Connecting Google or creating a new email account keeps your current guest data. Signing in to an existing account does not merge guest data.</span></p>
 
 			<div class="auth-prompt__actions">
-				<a class="auth-prompt__button auth-prompt__button--primary" routerLink="/auth/login" [queryParams]="{ returnUrl: prompt.reason() === 'history' ? '/history' : '/saved' }" (click)="prompt.close()">
-					<span translate>Sign in</span>
-				</a>
+				<button class="auth-prompt__button auth-prompt__button--primary" type="button" [disabled]="isConnectingGoogle()" (click)="connectGoogle()">
+					<span class="auth-prompt__google-mark" aria-hidden="true">G</span>
+					<span translate>{{ isConnectingGoogle() ? 'Connecting…' : 'Continue with Google' }}</span>
+				</button>
 				<a class="auth-prompt__button auth-prompt__button--secondary" routerLink="/auth/register" [queryParams]="{ returnUrl: prompt.reason() === 'history' ? '/history' : '/saved' }" (click)="prompt.close()">
-					<span translate>Create account</span>
+					<span translate>Create account with email</span>
+				</a>
+				<a class="auth-prompt__email-login" routerLink="/auth/login" [queryParams]="{ returnUrl: prompt.reason() === 'history' ? '/history' : '/saved' }" (click)="prompt.close()">
+					<span translate>Sign in with an existing account</span>
 				</a>
 			</div>
+			@if (errorMessage()) { <p class="auth-prompt__error" role="alert">{{ translateText(errorMessage()) }}</p> }
 
 			<button class="auth-prompt__dismiss" type="button" (click)="prompt.close()">
 				<span translate>Continue without an account</span>
