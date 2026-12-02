@@ -77,12 +77,12 @@ export class AgentComponent implements OnDestroy {
 
 	constructor() {
 		this.voiceSupported.set(isPlatformBrowser(this._platformId) && !!getSpeechRecognitionConstructor());
+		this.activeConversationId.set(null);
+		this.messages.set([]);
+		this.agent.startConversation();
 		this._historyReady = this.auth.ensureAnonymousUser().then(async () => {
 			await Promise.all([this.history.load(), this.savedScenes.load()]);
-			const first = this.history.conversations()[0];
-			if (first) await this.openConversation(first);
-			else this.agent.startConversation();
-		}).catch(() => this.agent.startConversation());
+		}).catch(() => undefined);
 	}
 
 	ngOnDestroy() {
@@ -184,20 +184,17 @@ export class AgentComponent implements OnDestroy {
 		void this._submitSearch(localizedPrompt, null);
 	}
 
-	protected async newConversation() {
-		try {
-			const conversation = await this.history.createConversation(this.translateText('New chat'), this.activeProjectId());
-			this.activeConversationId.set(conversation.id);
-			this.messages.set([]);
-			this.agent.startConversation();
-			this.errorMessage.set('');
-		} catch {
-			this.errorMessage.set('Could not create an agent chat. Check Firestore access rules.');
-		}
+	protected newConversation() {
+		this.activeConversationId.set(null);
+		this.messages.set([]);
+		this.agent.startConversation();
+		this.errorMessage.set('');
 	}
 
 	protected async openConversation(conversation: AgentConversation) {
 		this.activeConversationId.set(conversation.id);
+		this.messages.set([]);
+		this.agent.startConversation();
 		this.errorMessage.set('');
 		try {
 			await this.history.loadMessages(conversation.id);
@@ -274,7 +271,10 @@ export class AgentComponent implements OnDestroy {
 		this.pending.set(true);
 		try {
 			await this._historyReady;
-			if (!this.activeConversationId()) await this.newConversation();
+			if (!this.activeConversationId()) {
+				const conversation = await this.history.createConversation(this.translateText('New chat'), this.activeProjectId());
+				this.activeConversationId.set(conversation.id);
+			}
 			const conversationId = this.activeConversationId();
 			if (!conversationId) throw new Error('Could not create an agent chat. Check Firestore access rules.');
 			const image = imageFile ? await this._readImage(imageFile) : undefined;
