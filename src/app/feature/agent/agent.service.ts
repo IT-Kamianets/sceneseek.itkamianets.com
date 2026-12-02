@@ -138,7 +138,9 @@ Clearly distinguish creative suggestions from existing footage. Reply in the use
 			});
 
 			const chatSession = model.startChat({ history: this._conversationHistory });
-			const request: Part[] = [{ type: 'text', text: message }];
+			const responseLanguage = /[\u0400-\u04ff]/u.test(message) ? 'Ukrainian' : 'English';
+			const languageInstruction = `IMPORTANT: The latest user message is in ${responseLanguage}. Reply entirely in ${responseLanguage}, including headings and labels. The latest message language overrides earlier conversation history and the app interface language. Do not switch languages.`;
+			const request: Part[] = [{ type: 'text', text: `${message}\n\n${languageInstruction}` }];
 			if (image) {
 				request.push({ type: 'inlineData', inlineData: image });
 			}
