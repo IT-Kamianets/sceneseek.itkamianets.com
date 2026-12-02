@@ -26,7 +26,7 @@ export class SceneSeekAgentService {
 	private readonly _auth = inject(FirebaseAuthService);
 	private readonly _commons = inject(WikimediaCommonsService);
 	private _chatUserUid = '';
-	private _conversationHistory: Array<{ role: 'user' | 'model'; parts: Array<{ type: 'text'; text: string }> }> = [];
+	private _conversationHistory: Array<{ role: 'user' | 'model'; parts: Array<{ text: string }> }> = [];
 	private _lastSearchQuery = '';
 	private _lastVideos: CommonsVideo[] = [];
 	readonly isConfigured = Boolean(
@@ -48,7 +48,7 @@ export class SceneSeekAgentService {
 		if (normalized.at(-1)?.role === 'user') normalized.pop();
 		this._conversationHistory = normalized.map((message) => ({
 			role: message.role === 'assistant' ? 'model' : 'user',
-			parts: [{ type: 'text', text: message.text }],
+			parts: [{ text: message.text }],
 		}));
 	}
 
@@ -149,8 +149,8 @@ Clearly distinguish creative suggestions from existing footage. Reply in the use
 			const responseMessage = answer || this._fallbackSummary(this._lastVideos.length, message);
 			this._conversationHistory = [
 				...this._conversationHistory,
-				{ role: 'user', parts: [{ type: 'text', text: message }] },
-				{ role: 'model', parts: [{ type: 'text', text: responseMessage }] },
+				{ role: 'user', parts: [{ text: message }] },
+				{ role: 'model', parts: [{ text: responseMessage }] },
 			];
 			return {
 				message: responseMessage,
