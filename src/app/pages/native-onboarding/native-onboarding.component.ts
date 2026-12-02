@@ -92,7 +92,7 @@ export class NativeOnboardingComponent {
 	}
 
 	private _finish() {
-		try { window.localStorage.setItem('sceneseek.native-onboarding.v1', 'complete'); } catch { /* best-effort first-run marker */ }
+		try { window.localStorage.setItem('sceneseek.native-onboarding.v2', 'complete'); } catch { /* best-effort first-run marker */ }
 		void this._router.navigateByUrl('/', { replaceUrl: true });
 	}
 

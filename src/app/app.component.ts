@@ -60,7 +60,7 @@ export class App {
 			const openFirstRun = () => {
 				let isComplete = false;
 				try {
-					isComplete = window.localStorage.getItem('sceneseek.native-onboarding.v1') === 'complete';
+					isComplete = window.localStorage.getItem('sceneseek.native-onboarding.v2') === 'complete';
 				} catch {
 					// Keep onboarding available if local storage cannot be read.
 				}
