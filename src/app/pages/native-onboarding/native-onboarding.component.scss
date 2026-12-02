@@ -17,8 +17,9 @@
 .welcome__google-mark { display: grid; width: 1.35rem; height: 1.35rem; place-items: center; border-radius: 50%; color: #6441a5; background: #fff; font-size: .86rem; font-weight: 800; }
 .welcome__divider { display: flex; align-items: center; gap: .7rem; margin: 1rem 0; color: #8f859c; font-size: .69rem; }
 .welcome__divider::before,.welcome__divider::after { height: 1px; flex: 1; background: #342b3d; content: ''; }
-.welcome__account-links { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
-.welcome__action--secondary { min-height: 2.9rem; color: #e9e1f3; border-color: #41344d; background: #14111d; font-size: .76rem; }
+.welcome__account-links { display: grid; grid-template-columns: minmax(0,1fr); gap: .55rem; }
+.welcome__action > span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.welcome__action--secondary { justify-content: flex-start; min-height: 2.9rem; padding-inline: 1rem; color: #e9e1f3; border-color: #41344d; background: #14111d; font-size: .76rem; }
 .welcome__action--secondary .material-symbols-outlined { color: #bd8cff; font-size: 1.1rem; }
 .welcome__guest,.welcome__skip { display: flex; min-height: 2.8rem; align-items: center; justify-content: center; gap: .4rem; margin: .8rem auto 0; padding: 0 .5rem; border: 0; color: #caa8ff; background: transparent; font: inherit; font-size: .78rem; cursor: pointer; }
 .welcome__guest .material-symbols-outlined { font-size: 1rem; transition: transform 150ms ease; }
@@ -41,5 +42,5 @@
 .welcome__action--primary:disabled { box-shadow: none; }
 .welcome__skip { min-height: 2.25rem; margin-top: 0; color: #aa9bb8; font-size: .72rem; }
 @media (max-height: 720px) { .welcome { place-items: start center; } .welcome__brand { margin-bottom: .9rem; } .welcome__panel { padding: 1.15rem; } .welcome__description { margin: .55rem 0 .9rem; } .welcome__interest { min-height: 3.5rem; } }
-@media (max-width: 360px) { .welcome__account-links { grid-template-columns: 1fr; } .welcome__action--secondary { min-height: 2.65rem; } .welcome__interest { gap: .45rem; padding-inline: .55rem; font-size: .7rem; } }
+@media (max-width: 360px) { .welcome__action--secondary { min-height: 2.65rem; } .welcome__interest { gap: .45rem; padding-inline: .55rem; font-size: .7rem; } }
 @media (prefers-reduced-motion: reduce) { .welcome__action,.welcome__interest,.welcome__guest .material-symbols-outlined { transition: none; } }
