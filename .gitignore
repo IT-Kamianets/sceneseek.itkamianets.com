@@ -3,6 +3,7 @@
 /tmp
 /out-tsc
 /bazel-out
+/android/app/appcheck-test.properties
 
 # Node
 /node_modules
