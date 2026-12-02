@@ -5,7 +5,6 @@
 			<div class="welcome__brand" aria-label="SceneSeek"><img src="/sceneseek-logo.jpg" alt="" width="52" height="52"><span>SceneSeek</span></div>
 			@if (step() === 'account') {
 				<section class="welcome__panel" aria-labelledby="welcome-title">
-					<p class="welcome__eyebrow"><span class="material-symbols-outlined" aria-hidden="true">movie_filter</span><span translate>Your visual library</span></p>
 					<h1 id="welcome-title"><span translate>Find the scenes you imagine.</span></h1>
 					<p class="welcome__description"><span translate>Sign in to keep your scenes and searches in sync, or explore as a guest.</span></p>
 					@if (auth.user(); as user) {
