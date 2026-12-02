@@ -1,8 +1,11 @@
-import { DOCUMENT } from '@angular/common';
+import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Component, effect, inject } from '@angular/core';
+import { PLATFORM_ID } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
+import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { CanonicalService } from '@wawjs/ngx-default';
 import { LanguageService } from '@wawjs/ngx-translate';
+import { ThemeService } from '@wawjs/ngx-ui';
 import { environment } from '../environments/environment';
 import { BottomNavComponent } from './layouts/bottom-nav/bottom-nav.component';
 import { AuthPromptComponent } from './layouts/auth-prompt/auth-prompt.component';
@@ -12,8 +15,9 @@ import { FirebaseAuthService } from './feature/firebase-auth/firebase-auth.servi
 @Component({
 	selector: 'app-root',
 	imports: [RouterOutlet, TopbarComponent, BottomNavComponent, AuthPromptComponent],
+	styleUrl: './app.component.scss',
 	template: `
-		<div class="flex min-h-[100dvh]">
+		<div class="app-frame flex min-h-[100dvh]">
 			<div class="flex min-w-0 flex-1 flex-col">
 				<app-topbar />
 				<main class="flex-1 pb-28">
@@ -28,12 +32,23 @@ import { FirebaseAuthService } from './feature/firebase-auth/firebase-auth.servi
 export class App {
 	private readonly _canonicalService = inject(CanonicalService);
 	private readonly _document = inject(DOCUMENT);
+	private readonly _platformId = inject(PLATFORM_ID);
 	private readonly _languageService = inject(LanguageService);
+	private readonly _themeService = inject(ThemeService);
 	private readonly _firebaseAuth = inject(FirebaseAuthService);
 
 	constructor() {
 		this._canonicalService.initialize();
+		this._themeService.init();
 		void this._firebaseAuth.initialize();
+		effect(() => {
+			const isDark = this._themeService.mode() !== 'light';
+			if (isPlatformBrowser(this._platformId) && Capacitor.isNativePlatform()) {
+				void SystemBars.setStyle({
+					style: isDark ? SystemBarsStyle.Dark : SystemBarsStyle.Light,
+				}).catch(() => undefined);
+			}
+		});
 
 		effect(() => {
 			const language = this._languageService.language();
