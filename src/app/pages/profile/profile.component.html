@@ -19,11 +19,11 @@
 			</div>
 			@if (auth.user()?.isAnonymous || !auth.user()) {
 				<div class="profile-identity__actions">
-					<button class="profile-identity__edit profile-identity__action-button" type="button" [disabled]="googleLinkBusy()" (click)="connectGoogle()">
+					<button class="profile-identity__edit profile-identity__action-button profile-identity__action-button--google" type="button" [disabled]="googleLinkBusy()" (click)="connectGoogle()">
 						<span class="material-symbols-outlined" aria-hidden="true">link</span>
 						<span translate>{{ googleLinkBusy() ? 'Connecting…' : 'Connect Google' }}</span>
 					</button>
-					<a class="profile-identity__edit profile-identity__action-button" routerLink="/auth/register" [queryParams]="{ returnUrl: '/profile' }">
+					<a class="profile-identity__edit profile-identity__action-button profile-identity__action-button--email" routerLink="/auth/register" [queryParams]="{ returnUrl: '/profile' }">
 						<span class="material-symbols-outlined" aria-hidden="true">person_add</span>
 						<span translate>Create account with email</span>
 					</a>
