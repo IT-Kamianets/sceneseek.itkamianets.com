@@ -1,7 +1,8 @@
 import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { Component, effect, inject } from '@angular/core';
 import { PLATFORM_ID } from '@angular/core';
-import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
+import { RouterOutlet } from '@angular/router';
+import { Router } from '@angular/router';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
 import { CanonicalService } from '@wawjs/ngx-default';
 import { LanguageService } from '@wawjs/ngx-translate';
@@ -11,7 +12,6 @@ import { BottomNavComponent } from './layouts/bottom-nav/bottom-nav.component';
 import { AuthPromptComponent } from './layouts/auth-prompt/auth-prompt.component';
 import { TopbarComponent } from './layouts/topbar/topbar.component';
 import { FirebaseAuthService } from './feature/firebase-auth/firebase-auth.service';
-import { filter, take } from 'rxjs';
 
 @Component({
 	selector: 'app-root',
@@ -41,27 +41,12 @@ export class App {
 
 	constructor() {
 		if (isPlatformBrowser(this._platformId) && Capacitor.isNativePlatform()) {
-			const openOnboardingForFirstLaunch = () => {
-				let isComplete = false;
-				try {
-					isComplete = window.localStorage.getItem('sceneseek.native-onboarding.v1') === 'complete';
-				} catch {
-					// Keep first-run onboarding available when local storage cannot be read.
-				}
-				if (!isComplete && this._router.url === '/') {
+			try {
+				if (window.localStorage.getItem('sceneseek.native-onboarding.v1') !== 'complete') {
 					void this._router.navigateByUrl('/welcome', { replaceUrl: true });
 				}
-			};
-
-			if (this._router.navigated) {
-				openOnboardingForFirstLaunch();
-			} else {
-				this._router.events
-					.pipe(
-						filter((event): event is NavigationEnd => event instanceof NavigationEnd),
-						take(1),
-					)
-					.subscribe(openOnboardingForFirstLaunch);
+			} catch {
+				void this._router.navigateByUrl('/welcome', { replaceUrl: true });
 			}
 		}
 		this._canonicalService.initialize();
