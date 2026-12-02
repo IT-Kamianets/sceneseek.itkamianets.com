@@ -150,6 +150,7 @@ export class AgentComponent implements OnDestroy {
 			if (transcript) {
 				this.prompt.set(transcript);
 				this.errorMessage.set('');
+				void this._submitSearch(transcript, this.selectedImage()?.file ?? null);
 			}
 		};
 		recognition.onerror = (event) => {

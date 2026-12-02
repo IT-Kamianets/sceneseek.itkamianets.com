@@ -96,7 +96,7 @@ export class FirebaseAuthService {
 				: await sdk.signInWithPopup(auth, provider);
 			this.user.set(this._mapUser(credential.user));
 		} catch (error) {
-			throw new Error(this._errorMessage(error));
+			throw new Error(Capacitor.isNativePlatform() ? this._googleErrorMessage(error) : this._errorMessage(error));
 		}
 	}
 
@@ -318,10 +318,34 @@ export class FirebaseAuthService {
 			'auth/account-exists-with-different-credential': 'An account for this email uses a different sign-in method. Try that method instead.',
 			'auth/credential-already-in-use': 'This account is already connected to another SceneSeek account. Your guest session is unchanged; connect a different account or sign in before saving new data.',
 		};
-		if (code) {
-			return messages[code] ?? 'Something went wrong. Check your details and try again.';
+		if (code && messages[code]) return messages[code];
+		const detail = this._errorDetail(error);
+		return detail || 'Something went wrong. Please try again.';
+	}
+
+	private _googleErrorMessage(error: unknown): string {
+		const code = this._errorCode(error);
+		if (code === 'auth/invalid-credential' || code === 'auth/invalid-app-credential') {
+			return 'Google sign-in could not be verified. Check that the Android SHA-1 fingerprint is added in Firebase and download the updated google-services.json.';
 		}
-		return error instanceof Error ? error.message : 'Something went wrong. Please try again.';
+		if (code === 'auth/operation-not-allowed') {
+			return 'Google sign-in is not enabled in Firebase Authentication.';
+		}
+		if (code === 'auth/credential-already-in-use') {
+			return 'This Google account is already linked to another SceneSeek account. Sign in to that account first.';
+		}
+		if (code === 'auth/account-exists-with-different-credential') {
+			return 'An account with this email already exists using another sign-in method. Sign in with that method first.';
+		}
+		return this._errorMessage(error);
+	}
+
+	private _errorDetail(error: unknown): string {
+		if (error instanceof Error && error.message.trim()) return error.message.trim();
+		if (typeof error === 'object' && error !== null && 'message' in error && typeof error.message === 'string') {
+			return error.message.trim();
+		}
+		return '';
 	}
 
 	private _errorCode(error: unknown): string {
