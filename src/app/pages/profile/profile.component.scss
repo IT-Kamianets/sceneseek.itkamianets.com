@@ -119,10 +119,23 @@
 }
 
 .profile-identity__action-button {
+	display: flex;
 	width: 100%;
 	min-height: 2.75rem;
+	align-items: center;
 	justify-content: center;
+	gap: 0.5rem;
+	padding: 0 0.75rem;
+	border: 1px solid var(--c-border);
+	border-radius: var(--radius-btn);
+	background: transparent;
+	color: var(--c-text);
+	font: inherit;
+	font-size: 0.75rem;
+	text-align: center;
+	text-decoration: none;
 	white-space: normal;
+	cursor: pointer;
 }
 
 .profile-identity__action-button--google {
@@ -466,26 +479,12 @@
 		padding: 0;
 	}
 
-	/* Account actions also carry the edit class; keep them full-width on mobile. */
-	.profile-identity__actions .profile-identity__action-button {
-		width: 100%;
-	}
-
 	.profile-identity__edit span:last-child {
 		position: absolute;
 		width: 1px;
 		height: 1px;
 		overflow: hidden;
 		clip-path: inset(50%);
-		white-space: nowrap;
-	}
-
-	.profile-identity__action-button span:last-child {
-		position: static;
-		width: auto;
-		height: auto;
-		overflow: visible;
-		clip-path: none;
 		white-space: nowrap;
 	}
 
