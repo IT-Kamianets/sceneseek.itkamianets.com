@@ -9,7 +9,6 @@ import {
 	signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { Capacitor } from '@capacitor/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { LanguageService, TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 import { FirebaseAuthService } from '../../feature/firebase-auth/firebase-auth.service';
@@ -81,19 +80,6 @@ function getSpeechRecognitionConstructor(): SpeechRecognitionConstructor | undef
 
 function searchStem(value: string): string {
 	return value.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLocaleLowerCase('en');
-}
-
-function readSavedInterestTags(): string[] {
-	if (typeof window === 'undefined') return [];
-	try {
-		const interests = JSON.parse(window.localStorage.getItem('sceneseek.native-interests.v1') ?? '[]') as string[];
-		const tags: Record<string, string[]> = {
-			nature: ['nature'], people: ['people', 'cinematic'], aesthetics: ['atmosphere', 'cinematic'],
-			city: ['city'], travel: ['nature', 'city'], architecture: ['city'], animals: ['nature'],
-			food: ['city', 'atmosphere'], art: ['cinematic', 'atmosphere'], cinematic: ['cinematic'],
-		};
-		return [...new Set(interests.flatMap((interest) => tags[interest] ?? []))];
-	} catch { return []; }
 }
 
 function matchesSearchWord(word: string, term: string): boolean {
@@ -250,7 +236,6 @@ export class LandingComponent {
 	protected readonly auth = inject(FirebaseAuthService);
 	protected readonly searchHistory = inject(SearchHistoryService);
 	protected readonly pageMode = this._route.snapshot.data['pageMode'] as 'explore' | 'search';
-	protected readonly isNativeApp = isPlatformBrowser(this._platformId) && Capacitor.isNativePlatform();
 	protected readonly categories = HOME_CATEGORIES;
 	protected readonly activeCategory = signal<CategoryId>(
 		readSearchParam(
@@ -359,7 +344,6 @@ export class LandingComponent {
 	}
 	protected readonly recommendations = computed(() => {
 		const category = this.activeCategory();
-		const preferredTags = this.isNativeApp ? readSavedInterestTags() : [];
 		const terms = this.submittedQuery()
 			.split(/[^\p{L}\p{N}]+/u)
 			.map((term) => term.toLocaleLowerCase('en'))
@@ -378,12 +362,6 @@ export class LandingComponent {
 		let matches = source.filter(
 			(item) => category === 'for-you' || item.tags.includes(category),
 		);
-		if (this.pageMode === 'explore' && category === 'for-you' && preferredTags.length) {
-			matches = [...matches].sort((left, right) =>
-				right.tags.filter((tag) => preferredTags.includes(tag)).length -
-				left.tags.filter((tag) => preferredTags.includes(tag)).length,
-			);
-		}
 
 		if (terms.length && this.pageMode !== 'search') {
 			matches = matches.filter((item) => {

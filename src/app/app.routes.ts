@@ -49,12 +49,6 @@ const authRoute = (
 });
 
 export const routes: Routes = [
-	{
-		path: 'welcome',
-		data: { pageTitle: 'Welcome to SceneSeek', meta: { robots: 'noindex, nofollow' } },
-		loadComponent: () =>
-			import('./pages/native-onboarding/native-onboarding.component').then((module) => module.NativeOnboardingComponent),
-	},
 	landingRoute('', 'Explore', 'explore'),
 	landingRoute('search', 'Search', 'search'),
 	{
