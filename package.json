@@ -20,6 +20,7 @@
 		"@capacitor-firebase/app-check": "^8.6.0",
 		"@capacitor-firebase/authentication": "^8.7.0",
 		"@capacitor/android": "^8.6.3",
+		"@capacitor/app": "^8.1.2",
 		"@capacitor/core": "^8.6.3",
 		"@wawjs/ngx-core": "22.0.9",
 		"@wawjs/ngx-default": "22.0.3",

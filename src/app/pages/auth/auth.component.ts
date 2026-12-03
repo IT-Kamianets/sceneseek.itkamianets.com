@@ -1,5 +1,6 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Capacitor } from '@capacitor/core';
 import { FirebaseAuthService } from '../../feature/firebase-auth/firebase-auth.service';
 import { TranslateDirective, TranslateService } from '@wawjs/ngx-translate';
 
@@ -21,6 +22,7 @@ export class AuthComponent {
 	}
 	private readonly _returnUrl = this._route.snapshot.queryParamMap.get('returnUrl');
 	protected readonly returnUrlParams = this._returnUrl ? { returnUrl: this._returnUrl } : null;
+	protected readonly backUrl = this._getBackUrl();
 	protected readonly mode = signal<AuthMode>(this._route.snapshot.data['authMode'] as AuthMode);
 	protected readonly email = signal('');
 	protected readonly fullName = signal('');
@@ -131,6 +133,14 @@ export class AuthComponent {
 		return this._returnUrl?.startsWith('/') && !this._returnUrl.startsWith('//')
 			? this._returnUrl
 			: '/';
+	}
+
+	private _getBackUrl(): string {
+		if (this._returnUrl?.startsWith('/welcome')) return '/welcome';
+		if (this._returnUrl?.startsWith('/') && !this._returnUrl.startsWith('//')) {
+			return this._returnUrl.split('?')[0];
+		}
+		return Capacitor.isNativePlatform() ? '/welcome' : '/';
 	}
 
 	private clearMessage() {

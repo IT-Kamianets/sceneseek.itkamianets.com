@@ -55,16 +55,7 @@
 @media (max-width: 760px) {
 	.auth-page { min-height: calc(100svh - 7.5rem); align-items: start; padding: 1.15rem .875rem 5rem; }
 	.auth-card { width: min(100%,34rem); min-height: 0; grid-template-columns: minmax(0,1fr); }
-	.auth-brand-panel { min-height: 12rem; padding: 1rem 1.2rem; }
-	.auth-brand img { width: 2.5rem; height: 2.5rem; }
-	.auth-brand { font-size: 1.05rem; }
-	.auth-brand-panel__copy { padding-block: 1.4rem .7rem; }
-	.auth-brand-panel__copy .auth-eyebrow { font-size: .52rem; }
-	.auth-brand-panel__title { max-width: 25rem; margin: .55rem 0 .35rem; font-size: clamp(1.5rem,7vw,2.1rem); }
-	.auth-brand-panel__description { max-width: 28rem; font-size: .72rem; }
-	.auth-brand-panel__footnote { display: none; }
-	.auth-brand-panel__orb--one { right: -15rem; bottom: -17rem; }
-	.auth-brand-panel__orb--two { right: -17rem; bottom: -17rem; }
+	.auth-brand-panel { display: none; }
 	.auth-form-panel { padding: 1.3rem clamp(1rem,5vw,1.6rem) 1.6rem; }
 	.auth-form-panel__top { margin-bottom: 1.3rem; }
 }

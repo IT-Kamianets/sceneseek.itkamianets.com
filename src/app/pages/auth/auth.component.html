@@ -16,8 +16,7 @@
 		</aside>
 
 		<div class="auth-form-panel">
-			<div class="auth-form-panel__top"><span class="auth-form-panel__mark material-symbols-outlined" aria-hidden="true">{{ mode() === 'reset' ? 'lock_reset' : 'lock' }}</span><a routerLink="/" class="auth-back-link"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span translate>Home</span></a></div>
-			<p class="auth-eyebrow"><span translate>SceneSeek · Account</span></p>
+			<div class="auth-form-panel__top"><span class="auth-form-panel__mark material-symbols-outlined" aria-hidden="true">{{ mode() === 'reset' ? 'lock_reset' : 'lock' }}</span><a [routerLink]="backUrl" class="auth-back-link"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span translate>Back</span></a></div>
 			<h1 id="auth-title">{{ translateText(heading()) }}</h1>
 			<p class="auth-form-panel__description">
 				@if (mode() === 'login') { <span translate>Sign in to view your history and save scenes.</span> }

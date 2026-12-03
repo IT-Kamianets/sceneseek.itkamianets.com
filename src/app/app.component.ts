@@ -3,6 +3,7 @@ import { Component, effect, inject, signal } from '@angular/core';
 import { PLATFORM_ID } from '@angular/core';
 import { NavigationEnd, Router, RouterOutlet } from '@angular/router';
 import { Capacitor, SystemBars, SystemBarsStyle } from '@capacitor/core';
+import { App as CapacitorApp } from '@capacitor/app';
 import { CanonicalService } from '@wawjs/ngx-default';
 import { LanguageService } from '@wawjs/ngx-translate';
 import { ThemeService } from '@wawjs/ngx-ui';
@@ -55,6 +56,30 @@ export class App {
 
 	constructor() {
 		if (isPlatformBrowser(this._platformId) && Capacitor.isNativePlatform()) {
+			void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
+				const currentUrl = this._router.url;
+				if (currentUrl.startsWith('/welcome')) {
+					if (currentUrl.includes('step=interests')) {
+						void this._router.navigateByUrl('/welcome', { replaceUrl: true });
+					}
+					return;
+				}
+
+				if (canGoBack) {
+					window.history.back();
+					return;
+				}
+
+				if (currentUrl.startsWith('/auth/')) {
+					void this._router.navigateByUrl('/welcome');
+					return;
+				}
+
+				if (currentUrl !== '/') {
+					void this._router.navigateByUrl('/');
+				}
+			}).catch(() => undefined);
+
 			this.showNativeIntro.set(true);
 			window.setTimeout(() => this.showNativeIntro.set(false), 2400);
 			const openFirstRun = () => {
