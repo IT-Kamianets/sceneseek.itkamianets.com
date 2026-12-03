@@ -31,10 +31,13 @@ reCAPTCHA має безкоштовну квоту 10 000 перевірок н�
 
 - Увімкнені способи входу: **Email/Password** і **Google**.
 - У **Authentication → Settings → Authorized domains** мають бути `localhost` та домен сайту.
-- База Firestore створена у **Production mode**; правила доступу опубліковані з
-  [`../firestore.rules`](../firestore.rules).
+- База Firestore створена у **Production mode**; опубліковані правила доступу мають відповідати
+  [`../firestore.rules`](../firestore.rules), включно з розділами `agentChats`, вкладеними
+  `messages` та `agentProjects`.
 
 Збережені сцени, папки, історія пошуку та чати/проєкти AI-агента лежать у Firestore під UID
-користувача. Для нових чатів і проєктів потрібно опублікувати оновлені правила з
-[`../firestore.rules`](../firestore.rules). Пошук відео звертається до Wikimedia Commons. Головна сторінка використовує локальну статичну добірку Coverr
+користувача. Якщо чати не з'являються в історії або не зберігаються, у Firebase Console відкрий
+**Firestore Database → Rules**, встав вміст [`../firestore.rules`](../firestore.rules) і натисни
+**Publish**. Правила дозволяють доступ лише власнику даних із відповідним UID. Пошук відео
+звертається до Wikimedia Commons. Головна сторінка використовує локальну статичну добірку Coverr
 і не звертається до Coverr під час роботи.

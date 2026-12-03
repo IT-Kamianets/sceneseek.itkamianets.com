@@ -38,6 +38,7 @@ export class AgentHistoryService {
 	readonly conversations = signal<AgentConversation[]>([]);
 	readonly projects = signal<AgentProject[]>([]);
 	readonly messages = signal<AgentConversationMessage[]>([]);
+	readonly activeConversationId = signal<string | null>(null);
 	readonly isLoading = signal(false);
 	readonly isSaving = signal(false);
 	readonly message = signal('');
@@ -57,12 +58,18 @@ export class AgentHistoryService {
 			const { firestore, sdk } = await this._getFirestore();
 			const chatsRef = sdk.collection(firestore, 'users', user.uid, 'agentChats');
 			const projectsRef = sdk.collection(firestore, 'users', user.uid, 'agentProjects');
-			const [chats, projects] = await Promise.all([
+			const [chats, projects] = await Promise.allSettled([
 				sdk.getDocs(sdk.query(chatsRef, sdk.orderBy('updatedAt', 'desc'), sdk.limit(100))),
 				sdk.getDocs(sdk.query(projectsRef, sdk.orderBy('createdAt', 'desc'), sdk.limit(100))),
 			]);
-			this.conversations.set(chats.docs.map((doc) => ({ ...doc.data(), id: doc.id }) as AgentConversation));
-			this.projects.set(projects.docs.map((doc) => ({ ...doc.data(), id: doc.id }) as AgentProject));
+			if (chats.status === 'rejected') throw chats.reason;
+			this.conversations.set(chats.value.docs.map((doc) => ({ ...doc.data(), id: doc.id }) as AgentConversation));
+			if (projects.status === 'fulfilled') {
+				this.projects.set(projects.value.docs.map((doc) => ({ ...doc.data(), id: doc.id }) as AgentProject));
+			} else {
+				this.projects.set([]);
+				this.message.set('Could not load agent projects. Check Firestore access rules.');
+			}
 		} catch {
 			this.message.set('Could not load agent chats. Check Firestore access rules.');
 		} finally {
@@ -76,7 +83,7 @@ export class AgentHistoryService {
 		const ref = sdk.doc(sdk.collection(firestore, 'users', user.uid, 'agentChats'));
 		const conversation: AgentConversation = { id: ref.id, title, projectId, updatedAt: Date.now() };
 		await sdk.setDoc(ref, conversation);
-			this.message.set('');
+		this.message.set('');
 		this.conversations.update((items) => [conversation, ...items]);
 		this.messages.set([]);
 		return conversation;
@@ -133,6 +140,7 @@ export class AgentHistoryService {
 		await sdk.deleteDoc(sdk.doc(firestore, 'users', user.uid, 'agentChats', conversationId));
 		this.conversations.update((items) => items.filter((item) => item.id !== conversationId));
 		this.messages.set([]);
+		if (this.activeConversationId() === conversationId) this.activeConversationId.set(null);
 	}
 
 	private _requireUser() {

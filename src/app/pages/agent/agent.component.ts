@@ -58,7 +58,7 @@ export class AgentComponent implements OnDestroy {
 	protected readonly isListening = signal(false);
 	protected readonly errorMessage = signal('');
 	protected readonly selectedImage = signal<AgentImageSelection | null>(null);
-	protected readonly activeConversationId = signal<string | null>(null);
+	protected readonly activeConversationId = this.history.activeConversationId;
 	protected readonly activeProjectId = signal<string | null>(null);
 	protected readonly sidebarCollapsed = signal(true);
 	protected readonly projectName = signal('');
@@ -79,11 +79,34 @@ export class AgentComponent implements OnDestroy {
 
 	constructor() {
 		this.voiceSupported.set(isPlatformBrowser(this._platformId) && !!getSpeechRecognitionConstructor());
-		this.activeConversationId.set(null);
-		this.messages.set([]);
-		this.agent.startConversation();
 		this._historyReady = this.auth.ensureAnonymousUser().then(async () => {
 			await Promise.all([this.history.load(), this.savedScenes.load()]);
+			const userId = this.auth.user()?.uid;
+			const storedConversationId = userId ? this._readActiveConversationId(userId) : null;
+			const conversationId = storedConversationId ?? this.history.activeConversationId();
+			if (!conversationId) {
+				this.history.activeConversationId.set(null);
+				this.messages.set([]);
+				this.agent.startConversation();
+				return;
+			}
+			this.history.activeConversationId.set(conversationId);
+			const conversation = this.history.conversations().find((item) => item.id === conversationId);
+			if (conversation) {
+				this.activeProjectId.set(conversation.projectId);
+				try {
+					await this.history.loadMessages(conversationId);
+					this._nextMessageId = this.messages().reduce((highest, message) => Math.max(highest, message.id), 0) + 1;
+					this.agent.startConversation(this.messages());
+				} catch {
+					this.history.message.set('Could not load this chat. Check Firestore access rules.');
+				}
+			} else if (!this.history.message()) {
+				this.history.activeConversationId.set(null);
+				if (userId) this._writeActiveConversationId(userId, null);
+				this.messages.set([]);
+				this.agent.startConversation();
+			}
 		}).catch(() => undefined);
 	}
 
@@ -188,14 +211,14 @@ export class AgentComponent implements OnDestroy {
 	}
 
 	protected newConversation() {
-		this.activeConversationId.set(null);
+		this._setActiveConversation(null);
 		this.messages.set([]);
 		this.agent.startConversation();
 		this.errorMessage.set('');
 	}
 
 	protected async openConversation(conversation: AgentConversation) {
-		this.activeConversationId.set(conversation.id);
+		this._setActiveConversation(conversation.id);
 		this.messages.set([]);
 		this.agent.startConversation();
 		this.errorMessage.set('');
@@ -232,7 +255,7 @@ export class AgentComponent implements OnDestroy {
 		this.activeProjectId.set(projectId);
 		const active = this.history.conversations().find((chat) => chat.id === this.activeConversationId());
 		if (active && active.projectId !== projectId) {
-			this.activeConversationId.set(null);
+			this._setActiveConversation(null);
 			this.messages.set([]);
 			this.agent.startConversation();
 		}
@@ -243,7 +266,7 @@ export class AgentComponent implements OnDestroy {
 		try {
 			await this.history.deleteConversation(conversation.id);
 			if (this.activeConversationId() === conversation.id) {
-				this.activeConversationId.set(null);
+				this._setActiveConversation(null);
 				this.messages.set([]);
 				this.agent.startConversation();
 			}
@@ -280,7 +303,7 @@ export class AgentComponent implements OnDestroy {
 			await this._historyReady;
 			if (!this.activeConversationId()) {
 				const conversation = await this.history.createConversation(this.translateText('New chat'), this.activeProjectId());
-				this.activeConversationId.set(conversation.id);
+				this._setActiveConversation(conversation.id);
 			}
 			const conversationId = this.activeConversationId();
 			if (!conversationId) throw new Error('Could not create an agent chat. Check Firestore access rules.');
@@ -311,6 +334,36 @@ export class AgentComponent implements OnDestroy {
 		} finally {
 			this.pending.set(false);
 		}
+	}
+
+	private _setActiveConversation(conversationId: string | null) {
+		this.history.activeConversationId.set(conversationId);
+		const userId = this.auth.user()?.uid;
+		if (userId) this._writeActiveConversationId(userId, conversationId);
+	}
+
+	private _readActiveConversationId(userId: string): string | null {
+		if (!isPlatformBrowser(this._platformId)) return null;
+		try {
+			return window.sessionStorage.getItem(this._activeConversationStorageKey(userId));
+		} catch {
+			return null;
+		}
+	}
+
+	private _writeActiveConversationId(userId: string, conversationId: string | null) {
+		if (!isPlatformBrowser(this._platformId)) return;
+		try {
+			const key = this._activeConversationStorageKey(userId);
+			if (conversationId) window.sessionStorage.setItem(key, conversationId);
+			else window.sessionStorage.removeItem(key);
+		} catch {
+			// The in-memory signal still keeps the active chat while navigating in the app.
+		}
+	}
+
+	private _activeConversationStorageKey(userId: string) {
+		return `sceneseek.agent.active-chat.v1:${userId}`;
 	}
 
 	private _readImage(file: File): Promise<{ mimeType: string; data: string }> {

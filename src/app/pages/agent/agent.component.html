@@ -35,10 +35,10 @@
 							<button type="button" class="agent-sidebar__chat-delete" [disabled]="pending()" [translate]="{ ariaLabel: 'Delete chat' }" aria-label="Delete chat" (click)="deleteConversation(chat, $event)"><span class="material-symbols-outlined" aria-hidden="true">delete_outline</span></button>
 						</div>
 					}
-					@if (history.message()) { <p class="agent-sidebar__alert" role="alert">{{ translateText(history.message()) }}</p> }
 				</section>
 			</aside>
 			<div class="agent-workspace">
+			@if (history.message()) { <p class="agent-error" role="alert"><span class="material-symbols-outlined" aria-hidden="true">error</span>{{ translateText(history.message()) }}</p> }
 
 			<div class="agent-conversation" aria-live="polite" aria-label="Agent conversation">
 				@if (!messages().length) {
