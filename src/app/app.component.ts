@@ -39,9 +39,9 @@ import { filter, take } from 'rxjs';
 					<router-outlet />
 				</main>
 			</div>
-			@if (!isFullScreenFlow()) { <app-bottom-nav /> }
 			<app-auth-prompt />
 		</div>
+		@if (!isFullScreenFlow()) { <app-bottom-nav /> }
 	`,
 })
 export class App {
