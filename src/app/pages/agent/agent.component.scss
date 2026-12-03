@@ -559,7 +559,7 @@
 	}
 
 	.agent-layout { grid-template-columns: 1fr; }
-	.agent-sidebar { min-height: auto; max-height: 16rem; overflow-y: auto; }
+	.agent-sidebar { min-height: auto; max-height: none; overflow: visible; }
 	.agent-sidebar__toggle {
 		display: flex;
 		min-height: 2.4rem;
@@ -578,7 +578,7 @@
 	.agent-sidebar__toggle .material-symbols-outlined { color: var(--primary); font-size: 1.15rem; }
 	.agent-sidebar.is-collapsed { gap: 0; padding: 0.5rem 0.75rem; }
 	.agent-sidebar.is-collapsed > :not(.agent-sidebar__toggle) { display: none; }
-	.agent-sidebar__chats { max-height: 5rem; }
+	.agent-sidebar__chats { max-height: 12rem; overflow-y: auto; overscroll-behavior: contain; }
 	.agent-sidebar__section { min-width: 0; }
 
 	.agent-conversation {
