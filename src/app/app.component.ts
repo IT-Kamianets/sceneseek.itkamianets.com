@@ -34,18 +34,19 @@ import { filter, take } from 'rxjs';
 		}
 		<div class="app-frame flex min-h-[100dvh]">
 			<div class="flex min-w-0 flex-1 flex-col">
-				<app-topbar />
-				<main class="min-w-0 flex-1 pb-28">
+				@if (!isFullScreenFlow()) { <app-topbar /> }
+				<main class="min-w-0 flex-1" [class.pb-28]="!isFullScreenFlow()">
 					<router-outlet />
 				</main>
 			</div>
-			<app-bottom-nav />
+			@if (!isFullScreenFlow()) { <app-bottom-nav /> }
 			<app-auth-prompt />
 		</div>
 	`,
 })
 export class App {
 	protected readonly showNativeIntro = signal(false);
+	protected readonly isFullScreenFlow = signal(false);
 	private readonly _canonicalService = inject(CanonicalService);
 	private readonly _document = inject(DOCUMENT);
 	private readonly _platformId = inject(PLATFORM_ID);
@@ -55,6 +56,11 @@ export class App {
 	private readonly _router = inject(Router);
 
 	constructor() {
+		this._syncFullScreenFlow();
+		this._router.events
+			.pipe(filter((event): event is NavigationEnd => event instanceof NavigationEnd))
+			.subscribe(() => this._syncFullScreenFlow());
+
 		if (isPlatformBrowser(this._platformId) && Capacitor.isNativePlatform()) {
 			void CapacitorApp.addListener('backButton', ({ canGoBack }) => {
 				const currentUrl = this._router.url;
@@ -125,5 +131,18 @@ export class App {
 				this._document.documentElement.lang = htmlLang;
 			}
 		});
+	}
+
+	private _syncFullScreenFlow() {
+		const path = this._router.url.split('?')[0];
+		let firstRunPending = false;
+		if (isPlatformBrowser(this._platformId) && Capacitor.isNativePlatform() && path === '/') {
+			try {
+				firstRunPending = window.localStorage.getItem('sceneseek.native-onboarding.v2') !== 'complete';
+			} catch {
+				firstRunPending = true;
+			}
+		}
+		this.isFullScreenFlow.set(path === '/welcome' || path.startsWith('/auth/') || firstRunPending);
 	}
 }

@@ -1,20 +1,5 @@
 <main class="auth-page">
 	<section class="auth-card" aria-labelledby="auth-title">
-		<aside class="auth-brand-panel">
-			<a [translate]="{ ariaLabel: 'SceneSeek — home' }" class="auth-brand" routerLink="/" aria-label="SceneSeek — home">
-				<img src="/sceneseek-logo.jpg" alt="" width="48" height="48" />
-				<span>SceneSeek</span>
-			</a>
-			<div class="auth-brand-panel__copy">
-				<p class="auth-eyebrow"><span></span><span translate>Next-generation visual search</span></p>
-				<p class="auth-brand-panel__title"><span translate>Find the shots that shape your story.</span></p>
-				<p class="auth-brand-panel__description"><span translate>Save scenes, revisit searches, and build your own collections.</span></p>
-			</div>
-			<div class="auth-brand-panel__orb auth-brand-panel__orb--one" aria-hidden="true"></div>
-			<div class="auth-brand-panel__orb auth-brand-panel__orb--two" aria-hidden="true"></div>
-			<div class="auth-brand-panel__footnote">FIND <i>·</i> SEARCH <i>·</i> CREATE</div>
-		</aside>
-
 		<div class="auth-form-panel">
 			<div class="auth-form-panel__top"><span class="auth-form-panel__mark material-symbols-outlined" aria-hidden="true">{{ mode() === 'reset' ? 'lock_reset' : 'lock' }}</span><a [routerLink]="backUrl" class="auth-back-link"><span class="material-symbols-outlined" aria-hidden="true">arrow_back</span><span translate>Back</span></a></div>
 			<h1 id="auth-title">{{ translateText(heading()) }}</h1>
@@ -43,7 +28,7 @@
 					<label class="auth-field"><span><span translate>Confirm password</span></span><input [translate]="{ placeholder: 'Re-enter your password' }" [type]="showPassword() ? 'text' : 'password'" name="confirmPassword" autocomplete="new-password" [value]="confirmPassword()" (input)="updateConfirmPassword($event)" placeholder="Re-enter your password" required minlength="8" /></label>
 				}
 				@if (mode() === 'login') {
-					<a class="auth-inline-link auth-forgot-link" routerLink="/auth/forgot-password"><span translate>Forgot password?</span></a>
+					<a class="auth-inline-link auth-forgot-link" routerLink="/auth/forgot-password" [queryParams]="returnUrlParams"><span translate>Forgot password?</span></a>
 				}
 				@if (formMessage()) { <p class="auth-form-message" [class.auth-form-message--error]="formError()" [attr.role]="formError() ? 'alert' : 'status'">{{ translateText(formMessage()) }}</p> }
 				<button class="auth-submit" type="submit" [disabled]="isSubmitting()">{{ translateText(isSubmitting() ? 'Please wait…' : submitLabel()) }}<span class="material-symbols-outlined" aria-hidden="true">{{ isSubmitting() ? 'progress_activity' : 'arrow_forward' }}</span></button>
@@ -52,7 +37,7 @@
 			@if (mode() === 'login') {
 				<p class="auth-switch"><span translate>Don’t have an account yet?</span> <a class="auth-inline-link" routerLink="/auth/register" [queryParams]="returnUrlParams"><span translate>Create an account</span></a></p>
 			} @else if (mode() === 'register') {
-				<p class="auth-switch"><span translate>Already have an account?</span> <a class="auth-inline-link" routerLink="/auth/login"><span translate>Sign in</span></a></p>
+				<p class="auth-switch"><span translate>Already have an account?</span> <a class="auth-inline-link" routerLink="/auth/login" [queryParams]="returnUrlParams"><span translate>Sign in</span></a></p>
 			} @else {
 				<p class="auth-switch"><a class="auth-inline-link" routerLink="/auth/login" [queryParams]="returnUrlParams"><span translate>Back to sign in</span></a></p>
 			}
