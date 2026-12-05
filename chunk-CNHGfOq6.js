@@ -1,0 +1,1 @@
+import{f as L}from"./chunk-BxoVSJTD.js";L(`firebase`,`12.19.0`,`app`);
